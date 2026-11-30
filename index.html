@@ -2385,6 +2385,31 @@ async function coolMigratePersist(){
         mg.corr=true; ch=true; }catch(e){ console.warn('migration corrections',e); } }
     if(ch){ try{ await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); }catch(e){} } }
 }
+// Renumérotage des modèles 3D rangés par numéro d'étape (même règle que les sessions : l'ancienne étape 6 « coolingInst » rejoint la 5, les suivantes descendent d'un cran)
+const COOL_OLD={pi:5,ii:6};
+async function coolMoveModel(coll,chunkColl,fromBase,toBase,data,newIdx){ const db=window._db, v=data.version, oc=v?fromBase+'_v'+v:fromBase, nc=v?toBase+'_v'+v:toBase, n=+data.totalChunks||0, parts=[];
+  for(let i=0;i<n;i++){ const c=await window._fsGetDoc(window._fsDoc(db,chunkColl,oc+'_'+i)); if(!c.exists()) throw new Error('morceau manquant '+oc+'_'+i); parts.push(c.data()); }
+  for(let i=0;i<n;i++) await window._fsSetDoc(window._fsDoc(db,chunkColl,nc+'_'+i),parts[i]);
+  await window._fsSetDoc(window._fsDoc(db,coll,toBase),{...data,stepIndex:newIdx,renumberedFrom:fromBase,updated:new Date().toISOString()});
+  try{ await window._fsDeleteDoc(window._fsDoc(db,coll,fromBase)); }catch(e){}
+  for(let i=0;i<n;i++){ try{ await window._fsDeleteDoc(window._fsDoc(db,chunkColl,oc+'_'+i)); }catch(e){} } }
+// Déplace tous les modèles d'un préfixe (gamme ou session) : 6 → 5 (si la 5 est libre), puis 7 → 6, 8 → 7… dans l'ordre croissant pour ne rien écraser
+async function coolRenumberPrefix(coll,chunkColl,docs,prefix){ const byIdx={}, pre=prefix+'_'; docs.forEach(d=>{ if(!d.id.startsWith(pre)) return; const r=d.id.slice(pre.length); if(/^\d+$/.test(r)) byIdx[+r]=d.data(); });
+  const ks=Object.keys(byIdx).map(Number).filter(k=>k>=COOL_OLD.ii).sort((a,b)=>a-b); let moved=0;
+  for(const k of ks){ const to=k===COOL_OLD.ii?COOL_OLD.pi:k-1; if(k===COOL_OLD.ii&&byIdx[COOL_OLD.pi]){ continue; } // la 5 a déjà son modèle : on la garde
+    await coolMoveModel(coll,chunkColl,prefix+'_'+k,prefix+'_'+to,byIdx[k],to); moved++; }
+  return moved; }
+async function coolMigrateModels(){
+  const db=window._db; if(!db) return; let flag={};
+  try{ const f=await window._fsGetDoc(window._fsDoc(db,'planConfig','migrations')); flag=f.exists()?f.data():{}; }catch(e){ return; }
+  const log=[];
+  if(!flag.coolModels){ try{ const q=await window._fsGetDocs(window._fsCollection(db,'machineModelFiles'));
+      for(const m of Object.keys(COOL_MERGE)){ const n=await coolRenumberPrefix('machineModelFiles','machineModelFileChunks',q.docs,m); if(n) log.push(m+' : '+n+' modèle(s) renuméroté(s)'); }
+      flag.coolModels={at:new Date().toISOString(),log}; await window._fsSetDoc(window._fsDoc(db,'planConfig','migrations'),flag); }catch(e){ console.warn('migration modèles 3D (gammes)',e); return; } }
+  try{ const need=sessions.filter(s=>s.migr&&s.migr.coolMerge&&!s.migr.coolMerge.models); if(!need.length) return;
+    const q=await window._fsGetDocs(window._fsCollection(db,'stepModels'));
+    for(const s of need){ await coolRenumberPrefix('stepModels','stepModelChunks',q.docs,String(s.id)); s.migr.coolMerge.models=true; await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); } }catch(e){ console.warn('migration modèles 3D (sessions)',e); }
+}
 async function loadSessions(){
   try {
     const db = window._db;
@@ -2394,7 +2419,7 @@ async function loadSessions(){
     sessions = snap.docs.map(d=>d.data());
     const _ch=sessions.filter(coolMerge);
     for(const s of _ch){ try{ await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); }catch(e){ console.warn('migration cooling',e); } }
-    setTimeout(()=>coolMigratePersist().catch(()=>{}),4000);
+    setTimeout(()=>coolMigratePersist().catch(()=>{}).then(()=>coolMigrateModels()).catch(()=>{}),4000);
   } catch(e){ console.warn('Firebase load error:', e); sessions=[]; }
 }
 
