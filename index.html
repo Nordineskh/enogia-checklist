@@ -1634,7 +1634,7 @@ const STEPS_180LTV3=[
       {txt:'Flexibles 8&9 turbine → tube retour lub',torque:'20 Nm',qty:4},
       {txt:'Trait de marqueur sur 28 points de serrage',torque:null,qty:28}]},
   ]},
-  {id:'coolingPrep',name:'Cycle Cooling — Aérothermes & façonnage',icon:'❄️',items:[
+  {id:'coolingPrep',name:'Cycle Cooling',icon:'❄️',items:[
     {id:'cool1',label:'1. Pose des aérothermes A et B',actions:[
       {txt:'Assemblage barre transversale',torque:null,qty:'4× M6x30'},
       {txt:'Pose équerre',torque:null,qty:'2× M10x16'}]},
@@ -1644,9 +1644,7 @@ const STEPS_180LTV3=[
     {id:'cool3',label:'3. Façonnage entrée / sortie turbines',kit:'4 tés · 2 flow switch · 2 sondes de température',actions:[
       {txt:'Assemblage turbines et tubes Ø20',torque:null,qty:1},
       {txt:'Pose des flow switch',torque:null,qty:2},
-      {txt:'Pose des sondes de température (PT1000)',torque:null,qty:2}]}
-  ]},
-  {id:'coolingInst',name:'Cycle Cooling — Liaisons & équipements',icon:'❄️',items:[
+      {txt:'Pose des sondes de température (PT1000)',torque:null,qty:2}]},
     {id:'cool4',label:'4. Façonnage liaison partie haute & partie basse',actions:[
       {txt:'Réalisation + pose du tube de liaison',torque:null,qty:1}]},
     {id:'cool5',label:'5. Implantation des équipements cooling',actions:[
@@ -1834,7 +1832,7 @@ const STEPS_180MTV3=[
       {txt:'Flexibles 8&9 turbine → retour lub',torque:'20 Nm',qty:4},
       {txt:'Trait de marqueur — 28 points',torque:null,qty:28}]},
   ]},
-  {id:'coolingPrep_mtv3',name:'Cycle Cooling — Aérothermes & façonnage',icon:'❄️',items:[
+  {id:'coolingPrep_mtv3',name:'Cycle Cooling',icon:'❄️',items:[
     {id:'mcool1',label:'1. Pose des aérothermes A et B',actions:[
       {txt:'Assemblage barre transversale',torque:null,qty:'4× M6x30'},
       {txt:'Pose équerre',torque:null,qty:'2× M10x16'}]},
@@ -1844,9 +1842,7 @@ const STEPS_180MTV3=[
     {id:'mcool3',label:'3. Façonnage entrée / sortie turbines',kit:'4 tés · 2 flow switch · 2 sondes de température',actions:[
       {txt:'Assemblage turbines et tubes Ø20',torque:null,qty:1},
       {txt:'Pose des flow switch',torque:null,qty:2},
-      {txt:'Pose des sondes de température (PT1000)',torque:null,qty:2}]}
-  ]},
-  {id:'coolingInst_mtv3',name:'Cycle Cooling — Liaisons & équipements',icon:'❄️',items:[
+      {txt:'Pose des sondes de température (PT1000)',torque:null,qty:2}]},
     {id:'mcool4',label:'4. Façonnage liaison partie haute & partie basse',actions:[
       {txt:'Réalisation + pose du tube de liaison',torque:null,qty:1}]},
     {id:'mcool5',label:'5. Implantation des équipements cooling',actions:[
@@ -2364,6 +2360,31 @@ async function saveState(){
   } catch(e){ console.warn('Firebase save error:', e); }
 }
 
+// ---- Fusion des deux onglets Cooling (180 LTV3 / MTV3) en un seul chapitre « Cycle Cooling » ----
+// Les machines déjà ouvertes avaient 2 onglets : on les réunit (sous-étapes, requêtes, reprises, chronos), on décale les étapes suivantes,
+// puis on recale une fois pour toutes les tâches de planning et les corrections de temps qui référencent un numéro d'étape.
+const COOL_MERGE={eno180ltv3:['coolingPrep','coolingInst'],eno180mtv3:['coolingPrep_mtv3','coolingInst_mtv3']};
+function coolMerge(s){ const m=s&&COOL_MERGE[s.modelId]; if(!m||!Array.isArray(s.steps)) return false;
+  const pi=s.steps.findIndex(x=>x&&x.id===m[0]), ii=s.steps.findIndex(x=>x&&x.id===m[1]); if(pi<0||ii!==pi+1) return false;
+  const P=s.steps[pi], I=s.steps[ii];
+  P.items=[...(P.items||[]),...(I.items||[])]; ['requests','reworks'].forEach(k=>{ if((I[k]||[]).length) P[k]=[...(P[k]||[]),...I[k]]; });
+  P.snData={...(I.snData||{}),...(P.snData||{})}; P.stepOp=P.stepOp||I.stepOp||''; P.stepVe=P.stepVe||I.stepVe||''; if(I.comment) P.comment=[P.comment,I.comment].filter(Boolean).join(' · ');
+  Object.keys(I).forEach(k=>{ if(!(k in P)) P[k]=I[k]; });
+  s.steps.splice(ii,1); if(typeof s.currentStep==='number'&&s.currentStep>=ii) s.currentStep=Math.max(pi,s.currentStep-1);
+  s.migr={...(s.migr||{}),coolMerge:{pi,ii,plan:false,corr:false}}; return true; }
+const coolRemap=(mg,si)=>{ si=+si; return si<mg.ii?si:si===mg.ii?mg.pi:si-1; };
+async function coolMigratePersist(){
+  const db=window._db; if(!db) return;
+  for(const s of sessions){ const mg=s.migr&&s.migr.coolMerge; if(!mg||(mg.plan&&mg.corr)) continue; let ch=false;
+    if(!mg.plan){ try{ const q=await window._fsGetDocs(window._fsQuery(window._fsCollection(db,'planning'),window._fsWhere('sessionId','==',s.id)));
+        for(const d of q.docs){ const x=d.data(); if(typeof x.si==='number'&&x.si>=mg.ii){ x.si=coolRemap(mg,x.si); await window._fsSetDoc(window._fsDoc(db,'planning',d.id),x); } }
+        mg.plan=true; ch=true; }catch(e){ console.warn('migration planning',e); } }
+    if(!mg.corr&&typeof isTimeAdmin==='function'&&isTimeAdmin()){ try{ const c=(typeof corrMap!=='undefined'&&corrMap[String(s.id)])||null;
+        if(c){ const n={}; Object.entries(c).forEach(([k,v])=>{ if(v&&typeof v==='object'&&!Array.isArray(v)){ const o={}; Object.entries(v).forEach(([kk,vv])=>{ const m1=kk.match(/^(\d+)_(.*)$/), m2=kk.match(/^rw_(\d+)_(.*)$/); o[m2?'rw_'+coolRemap(mg,m2[1])+'_'+m2[2]:m1?coolRemap(mg,m1[1])+'_'+m1[2]:kk]=vv; }); n[k]=o; } else n[k]=v; });
+          await window._fsSetDoc(window._fsDoc(db,'timeCorrections',String(s.id)),n); corrMap[String(s.id)]=n; }
+        mg.corr=true; ch=true; }catch(e){ console.warn('migration corrections',e); } }
+    if(ch){ try{ await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); }catch(e){} } }
+}
 async function loadSessions(){
   try {
     const db = window._db;
@@ -2371,6 +2392,9 @@ async function loadSessions(){
     const q = window._fsQuery(window._fsCollection(db,'sessions'), window._fsOrderBy('started','desc'));
     const snap = await window._fsGetDocs(q);
     sessions = snap.docs.map(d=>d.data());
+    const _ch=sessions.filter(coolMerge);
+    for(const s of _ch){ try{ await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); }catch(e){ console.warn('migration cooling',e); } }
+    setTimeout(()=>coolMigratePersist().catch(()=>{}),4000);
   } catch(e){ console.warn('Firebase load error:', e); sessions=[]; }
 }
 
@@ -5945,7 +5969,7 @@ const fmtMin=m=>m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`$
 function i40Start(){
   if(i40Started||!window._fsOnSnapshot||!window._db) return; i40Started=true;
   const F=fs();
-  F.snap(F.col(F.db,'sessions'),s=>{ liveSessions=s.docs.map(d=>d.data()); i40Refresh(); if(typeof manqSeed==='function') manqSeed(); },e=>console.warn('sessions live',e));
+  F.snap(F.col(F.db,'sessions'),s=>{ liveSessions=s.docs.map(d=>d.data()); liveSessions.forEach(x=>{ try{ coolMerge(x); }catch(e){} }); i40Refresh(); if(typeof manqSeed==='function') manqSeed(); },e=>console.warn('sessions live',e));
   F.snap(F.col(F.db,'andon'),s=>{ andonList=s.docs.map(d=>({id:d.id,...d.data()})); i40Refresh(); if(typeof renderStep==='function'&&session&&document.getElementById('scChecklist').classList.contains('active')) refreshAndonBar(); },e=>console.warn('andon live',e));
   F.snap(F.col(F.db,'stock'),s=>{ stockList=s.docs.map(d=>({id:d.id,...d.data()})); i40Refresh(); openStockFromUrl(); if(document.getElementById('scStock').classList.contains('active')) renderStock(); refreshStockDatalist(); },e=>console.warn('stock live',e));
   F.snap(F.col(F.db,'machineFlow'),s=>{ flowMap={}; s.docs.forEach(d=>flowMap[d.id]=d.data()); i40Refresh(); },e=>console.warn('flow live',e));
