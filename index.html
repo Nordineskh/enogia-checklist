@@ -880,6 +880,8 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .crew-row{display:grid;grid-template-columns:1fr 70px 90px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #ffffff0d;font-size:13px}.crew-row input{padding:6px !important;text-align:center}.crew-row small{color:#7fe3d8;font-size:11px}
 .inv-ko{background:#ff3b3014;border:1px solid #ff3b3055;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px;color:var(--text2)}.inv-ko b{color:#ff8a82;display:block;margin-bottom:4px}.inv-ko small{display:block;margin-top:6px;color:var(--text3)}
 .inv-ok{background:#2aa99e14;border:1px solid #2aa99e55;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;color:#7fe3d8}
+.item-card.has-kit{position:relative;padding-bottom:22px}
+.item-kit{position:absolute;right:14px;bottom:6px;font-size:11px;color:var(--text3);letter-spacing:.2px;pointer-events:none}
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -1632,39 +1634,29 @@ const STEPS_180LTV3=[
       {txt:'Flexibles 8&9 turbine → tube retour lub',torque:'20 Nm',qty:4},
       {txt:'Trait de marqueur sur 28 points de serrage',torque:null,qty:28}]},
   ]},
-  {id:'coolingPrep',name:'Cycle Cooling — Préparation',icon:'❄️',items:[
-    {id:'cp1',label:'Pot de décantation',actions:[
-      {txt:'Mamelon MM 26x34 + joint fibre 26x34',torque:'30 Nm',qty:1},
-      {txt:'Vanne sphère MM 1/2 ENO-VA-32 — Loctite 272',torque:null,qty:1},
-      {txt:'Vanne sphère MM 3/4 ENO-VA-31 — Loctite 272',torque:null,qty:1},
-      {txt:'Mamelon MM 12x17–15x21 — Loctite 272',torque:null,qty:1}]},
-    {id:'cp2',label:'Tube transparent + Pompe + Filtre',actions:[
-      {txt:'Sertir 2 écrous tournants sur tube transparent (4 joints toriques)',torque:null,qty:1},
-      {txt:'Raccorder pompe avec raccord mamelons MF 1"–1"1/2',torque:null,qty:1},
-      {txt:'Mamelons MM 26x34 sur filtre — Loctite 272',torque:null,qty:2}]},
+  {id:'coolingPrep',name:'Cycle Cooling — Aérothermes & façonnage',icon:'❄️',items:[
+    {id:'cool1',label:'1. Pose des aérothermes A et B',actions:[
+      {txt:'Assemblage barre transversale',torque:null,qty:'4× M6x30'},
+      {txt:'Pose équerre',torque:null,qty:'2× M10x16'}]},
+    {id:'cool2',label:'2. Façonnage entrée / sortie aérothermes',actions:[
+      {txt:'Assemblage tubes Ø20 sortie aérothermes avec té central',torque:null,qty:1},
+      {txt:'Assemblage entrée tube Ø26 aux 2 tés (1 té vanne de vidange, 1 té connexion pompe)',torque:null,qty:1}]},
+    {id:'cool3',label:'3. Façonnage entrée / sortie turbines',kit:'4 tés · 2 flow switch · 2 sondes de température',actions:[
+      {txt:'Assemblage turbines et tubes Ø20',torque:null,qty:1},
+      {txt:'Pose des flow switch',torque:null,qty:2},
+      {txt:'Pose des sondes de température (PT1000)',torque:null,qty:2}]}
   ]},
-  {id:'coolingInst',name:'Cycle Cooling — Installation',icon:'❄️',items:[
-    {id:'ci1',label:'Ventilateur + Réservoir',actions:[
-      {txt:'Fixer ventilateur sur châssis',torque:'9,5 Nm',qty:'3× M8'},
-      {txt:'Installer pot décantation avec collier 6"',torque:null,qty:1},
-      {txt:'Installer pot + collier sur support réservoir (1× M10)',torque:null,qty:1},
-      {txt:'Tube transparent sur pot — joint fibre 15x21',torque:'30 Nm',qty:1},
-      {txt:'Purgeur au-dessus tube transparent — joint fibre 15x21',torque:'30 Nm',qty:1}]},
-    {id:'ci2',label:'Vase + Flow switch + Supports',actions:[
-      {txt:'Vase expansion avec collier 6" (1× M10)',torque:null,qty:1},
-      {txt:'Flow switch sur lignes montantes turbines',torque:null,qty:2},
-      {txt:'Fixer supports de tuyauterie',torque:null,qty:7}]},
-    {id:'ci3',label:'Assemblage raccords',actions:[
-      {txt:'Écrou tournant 20x27–26F',torque:'30 Nm',qty:2},
-      {txt:'Flow Switch MM 20x27',torque:'30 Nm',qty:2},
-      {txt:'Té Réduit 26F-20F-26F & 26F-26F-20F',torque:null,qty:2},
-      {txt:'Sonde T° M1/2G PT1000 L150',torque:'30 Nm',qty:2},
-      {txt:'Écrous tournants 15x21–20F',torque:'30 Nm',qty:4},
-      {txt:'Coudes FF 26',torque:null,qty:3},
-      {txt:'Pompe cooling + raccord 1"–1"1/2',torque:'30 Nm',qty:1},
-      {txt:'Filtre Tamis 26x34 F',torque:'30 Nm',qty:1},
-      {txt:'Coude écrou tournant 20x27–20F',torque:'30 Nm',qty:5},
-      {txt:'Bouchons vannes avec joint fibre',torque:null,qty:3}]},
+  {id:'coolingInst',name:'Cycle Cooling — Liaisons & équipements',icon:'❄️',items:[
+    {id:'cool4',label:'4. Façonnage liaison partie haute & partie basse',actions:[
+      {txt:'Réalisation + pose du tube de liaison',torque:null,qty:1}]},
+    {id:'cool5',label:'5. Implantation des équipements cooling',actions:[
+      {txt:'Pose du pot de décantation',torque:null,qty:1},
+      {txt:'Pose du vase d’expansion',torque:null,qty:1},
+      {txt:'Pose de la pompe cooling',torque:null,qty:1},
+      {txt:'Pose du filtre',torque:null,qty:1}]},
+    {id:'cool6',label:'6. Façonnage de finition',actions:[
+      {txt:'Liaison partie haute et pot de décantation',torque:null,qty:1},
+      {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]}
   ]},
   {id:'elec',name:'Assemblage électrique',icon:'⚡',items:[
     {id:'el1',label:'Résistances CBT-V560',actions:[{txt:'Fixer les deux résistances au châssis',torque:null,qty:'8× M6'}]},
@@ -1842,40 +1834,29 @@ const STEPS_180MTV3=[
       {txt:'Flexibles 8&9 turbine → retour lub',torque:'20 Nm',qty:4},
       {txt:'Trait de marqueur — 28 points',torque:null,qty:28}]},
   ]},
-  {id:'coolingPrep_mtv3',name:'Cycle Cooling — Préparation',icon:'❄️',items:[
-    {id:'mtvcpot',label:'Pot de décantation',actions:[
-      {txt:'Mamelon MM 26x34 + joint fibre 26x34',torque:'30 Nm',qty:1},
-      {txt:'Vanne sphère MM 1/2 ENO-VA-32 — Loctite 272',torque:null,qty:1},
-      {txt:'Vanne sphère MM 3/4 ENO-VA-31 — Loctite 272',torque:null,qty:1},
-      {txt:'Mamelon MM 12x17–15x21 — Loctite 272',torque:null,qty:1}]},
-    {id:'mtvcpompe',label:'Tube transparent + Pompe + Filtre',actions:[
-      {txt:'Sertir 2 écrous tournants sur tube transparent (4 joints toriques)',torque:null,qty:1},
-      {txt:'Raccorder pompe aux écrous tournants 26x34 26F',torque:null,qty:1},
-      {txt:'Mamelons MM 20x27 sur filtre — Loctite 272',torque:null,qty:2},
-      {txt:'Vanne MM 1/2 sur té — Loctite 272',torque:null,qty:1}]},
+  {id:'coolingPrep_mtv3',name:'Cycle Cooling — Aérothermes & façonnage',icon:'❄️',items:[
+    {id:'mcool1',label:'1. Pose des aérothermes A et B',actions:[
+      {txt:'Assemblage barre transversale',torque:null,qty:'4× M6x30'},
+      {txt:'Pose équerre',torque:null,qty:'2× M10x16'}]},
+    {id:'mcool2',label:'2. Façonnage entrée / sortie aérothermes',actions:[
+      {txt:'Assemblage tubes Ø20 sortie aérothermes avec té central',torque:null,qty:1},
+      {txt:'Assemblage entrée tube Ø26 aux 2 tés (1 té vanne de vidange, 1 té connexion pompe)',torque:null,qty:1}]},
+    {id:'mcool3',label:'3. Façonnage entrée / sortie turbines',kit:'4 tés · 2 flow switch · 2 sondes de température',actions:[
+      {txt:'Assemblage turbines et tubes Ø20',torque:null,qty:1},
+      {txt:'Pose des flow switch',torque:null,qty:2},
+      {txt:'Pose des sondes de température (PT1000)',torque:null,qty:2}]}
   ]},
-  {id:'coolingInst_mtv3',name:'Cycle Cooling — Installation',icon:'❄️',items:[
-    {id:'mtvcvi1',label:'Ventilateur + Réservoir',actions:[
-      {txt:'Fixer ventilateurs sur châssis',torque:'9,5 Nm',qty:'6× M8'},
-      {txt:'Pot décantation avec collier 6"',torque:null,qty:1},
-      {txt:'Pot + collier sur support réservoir (1× M10)',torque:null,qty:1},
-      {txt:'Tube transparent — joint fibre 15x21',torque:'30 Nm',qty:1},
-      {txt:'Purgeur — joint fibre 15x21',torque:'30 Nm',qty:1}]},
-    {id:'mtvcvi2',label:'Vase + Flow switch + Supports',actions:[
-      {txt:'Vase expansion avec collier 6" (1× M10)',torque:null,qty:1},
-      {txt:'Flow switch sur lignes montantes turbines',torque:null,qty:2},
-      {txt:'Fixer supports de tuyauterie',torque:null,qty:6}]},
-    {id:'mtvcvi3',label:'Assemblage raccords',actions:[
-      {txt:'Écrou tournant 20x27–20F',torque:'30 Nm',qty:2},
-      {txt:'Flow Switch MM 20x27',torque:'30 Nm',qty:2},
-      {txt:'Té Réduit 26F–20F',torque:null,qty:3},
-      {txt:'Sonde T° M1/2G PT1000 L150',torque:'30 Nm',qty:4},
-      {txt:'Écrous tournants 15x21–20F',torque:'30 Nm',qty:4},
-      {txt:'Coude FF 26',torque:null,qty:10},
-      {txt:'Pompe cooling',torque:'30 Nm',qty:1},
-      {txt:'Filtre Tamis 20x27 F',torque:'30 Nm',qty:1},
-      {txt:'Coude écrou tournant 20x27–20F',torque:'30 Nm',qty:5},
-      {txt:'Bouchons vannes avec joint fibre (1×1/2 & 1×3/4)',torque:null,qty:2}]},
+  {id:'coolingInst_mtv3',name:'Cycle Cooling — Liaisons & équipements',icon:'❄️',items:[
+    {id:'mcool4',label:'4. Façonnage liaison partie haute & partie basse',actions:[
+      {txt:'Réalisation + pose du tube de liaison',torque:null,qty:1}]},
+    {id:'mcool5',label:'5. Implantation des équipements cooling',actions:[
+      {txt:'Pose du pot de décantation',torque:null,qty:1},
+      {txt:'Pose du vase d’expansion',torque:null,qty:1},
+      {txt:'Pose de la pompe cooling',torque:null,qty:1},
+      {txt:'Pose du filtre',torque:null,qty:1}]},
+    {id:'mcool6',label:'6. Façonnage de finition',actions:[
+      {txt:'Liaison partie haute et pot de décantation',torque:null,qty:1},
+      {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]}
   ]},
   {id:'elec_mtv3',name:'Assemblage électrique',icon:'⚡',items:[
     {id:'mtvel1',label:'Résistances CBT-V560',actions:[{txt:'Fixer les deux résistances au châssis (8× M6)',torque:null,qty:1}]},
@@ -3757,7 +3738,12 @@ function loadSession(id){
       // Réaligne les sous-étapes par identifiant (onglet ajouté / scindé sans perdre l'avancement)
       const _old=session.steps[si].items||[];
       if((step.items||[]).some((item,ii)=>_old[ii]&&_old[ii].id!==item.id)){
-        session.steps[si].items=(step.items||[]).map(item=>_old.find(o=>o&&o.id===item.id)||{id:item.id,actions:item.actions.map(()=>false),opDone:false,opName:'',opDate:'',opComment:'',veDone:false,veName:'',veDate:'',veComment:'',ncReason:'',firstPassResult:null,ncCount:0,photos:[],actionTimers:{},ohmValues:{}});
+        const _gone=_old.filter(o=>o&&!(step.items||[]).some(item=>item.id===o.id)), _allDone=_gone.length>0&&_gone.every(o=>o.opDone), _allVe=_allDone&&_gone.every(o=>o.veDone);   // anciennes sous-étapes toutes faites → nouvelles marquées « Historique »
+        session.steps[si].items=(step.items||[]).map(item=>{ const _m=_old.find(o=>o&&o.id===item.id); return (_m&&(_m.opDone||_m.opName||(typeof rawItemSeconds==='function'&&rawItemSeconds(_m)>0)||(_m.photos||[]).length))?_m:null; }).map((m,ii)=>m||{id:step.items[ii].id,actions:step.items[ii].actions.map(()=>_allDone),opDone:_allDone,opName:_allDone?'Historique':'',opDate:_allDone?'(ancienne gamme)':'',opComment:'',veDone:_allVe,veName:_allVe?'Historique':'',veDate:'',veComment:'',ncReason:'',firstPassResult:null,ncCount:0,photos:[],actionTimers:{},ohmValues:{}});
+        // Le temps déjà chronométré sur les anciennes sous-étapes est reporté sur la première (rien n'est perdu pour les temps et les coûts)
+        if(_gone.length){ const _sec=_gone.reduce((a,o)=>a+(typeof rawItemSeconds==='function'?rawItemSeconds(o):0),0), _ph=_gone.flatMap(o=>o.photos||[]);
+          const f=session.steps[si].items[0]; if(f){ if(_sec>0){ f.actionTimers=f.actionTimers||{}; f.actionTimers.legacy={seconds:((f.actionTimers.legacy&&f.actionTimers.legacy.seconds)||0)+_sec}; } if(_ph.length) f.photos=[...(f.photos||[]),..._ph]; }
+          session.steps[si].legacyItems=[...(session.steps[si].legacyItems||[]),..._gone]; }
       }
       (step.items||[]).forEach((item, ii) => {
         const st=session.steps[si].items[ii];
@@ -3972,7 +3958,7 @@ function renderStep(){
     const iconEmoji=it.veDone?'✅':(it.opDone?'🔵':'○');
     const iconCls=it.veDone?'both-done':(it.opDone?'op-done':'');
     const cardCls=it.veDone?'validated-ve':(it.opDone?'validated':'');
-    return `<div class="item-card ${cardCls}" id="card_${item.id}">
+    return `<div class="item-card ${cardCls} ${item.kit?'has-kit':''}" id="card_${item.id}">${item.kit?`<div class="item-kit">${item.kit}</div>`:''}
       <div class="item-header" onclick="toggleItem('body_${item.id}')">
         <div class="item-icon ${iconCls}">${iconEmoji}</div>
         <div class="item-title">${item.label}${item.note?`<span class="item-note">${item.note}</span>`:''}</div>
