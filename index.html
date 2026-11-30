@@ -878,6 +878,8 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .rp-chk{display:flex !important;align-items:center;gap:8px;margin-top:10px;text-transform:none !important;letter-spacing:0 !important;font-size:13px !important;color:var(--text2) !important}.rp-chk input{width:auto !important}
 .crew-in{width:52px !important;padding:4px 6px !important;text-align:center}
 .crew-row{display:grid;grid-template-columns:1fr 70px 90px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #ffffff0d;font-size:13px}.crew-row input{padding:6px !important;text-align:center}.crew-row small{color:#7fe3d8;font-size:11px}
+.inv-ko{background:#ff3b3014;border:1px solid #ff3b3055;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px;color:var(--text2)}.inv-ko b{color:#ff8a82;display:block;margin-bottom:4px}.inv-ko small{display:block;margin-top:6px;color:var(--text3)}
+.inv-ok{background:#2aa99e14;border:1px solid #2aa99e55;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;color:#7fe3d8}
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -7627,6 +7629,8 @@ const replFor=sid=>replList.filter(r=>String(r.sessionId)===String(sid));
 // ===================== INVENTAIRE DES DONNÉES (préparation de la migration) =====================
 const INV_COLLS=['sessions','photos','stepModels','stepModelChunks','machineModelFiles','machineModelFileChunks','timeCorrections','dashboard','notifications','andon','stock','machineFlow','planning','planConfig','caisses','manquants','replacements','qaDossiers','qaPhotos','qaAccess','qaConfig','qaPlanPages'];
 function invScan(v,acc){ if(typeof v==='string'){ if(v.startsWith('data:image')){ acc.img++; acc.imgB+=v.length; } else if(v.length>20000){ acc.big++; acc.bigB+=v.length; } return; } if(Array.isArray(v)) v.forEach(x=>invScan(x,acc)); else if(v&&typeof v==='object') Object.values(v).forEach(x=>invScan(x,acc)); }
+const invDepth=(v,d=0)=>{ if(d>20) return d; if(v&&typeof v==='object'){ let m=d; for(const x of Object.values(v)){ const k=invDepth(x,d+1); if(k>m) m=k; } return m; } return d; };
+const invIdOk=id=>{ const s=String(id); return s.length>0&&s.length<=700&&!s.includes('/')&&s!=='.'&&s!=='..'&&!/^__.*__$/.test(s); };
 const invMB=b=>(b/1048576).toFixed(b<1048576?2:1).replace('.',',')+' Mo';
 async function openInventory(){
   if(!(typeof isTimeAdmin==='function'&&isTimeAdmin())){ alert('Réservé à l’administrateur.'); return; }
@@ -7636,7 +7640,8 @@ async function openInventory(){
   const rows=[]; window._invData={};
   for(const c of INV_COLLS){ document.getElementById('invProg').textContent='Lecture : '+c+'…';
     try{ const s=await window._fsGetDocs(window._fsCollection(window._db,c)); const acc={c,n:s.size,bytes:0,maxB:0,img:0,imgB:0,big:0,bigB:0}; const docs={};
-      s.docs.forEach(d=>{ const v=d.data(), j=JSON.stringify(v).length; acc.bytes+=j; if(j>acc.maxB) acc.maxB=j; invScan(v,acc); docs[d.id]=v; });
+      acc.ko=[]; s.docs.forEach(d=>{ const v=d.data(), j=JSON.stringify(v).length; acc.bytes+=j; if(j>acc.maxB) acc.maxB=j; invScan(v,acc); docs[d.id]=v;
+        const why=!invIdOk(d.id)?'identifiant invalide':j>1000000?'document de '+Math.round(j/1000)+' ko (1 000 ko au plus)':invDepth(v)>20?'plus de 20 niveaux d’imbrication':(!v||typeof v!=='object'||Array.isArray(v))?'document qui n’est pas un objet':''; if(why) acc.ko.push({id:d.id,why}); });
       rows.push(acc); window._invData[c]=docs; }catch(e){ rows.push({c,n:'—',err:e.code||e.message}); } }
   window._invRows=rows; renderInventory();
 }
@@ -7648,8 +7653,9 @@ function renderInventory(){ const box=document.getElementById('invBox'); if(!box
       <div class="db-tile"><span>Images en base64</span><b>${T.img}</b><small>${invMB(T.imgB)}</small></div><div class="db-tile"><span>Modèles 3D</span><b>${mdl.n}</b><small>${models.n} morceaux · ${invMB(models.bytes)}</small></div></div>
     <div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>Collection</th><th class="num">Documents</th><th class="num">Volume</th><th class="num">Plus gros document</th><th class="num">Images (base64)</th><th>Remarque</th></tr></thead><tbody>
     ${R.map(r=>r.err?`<tr><td><code>${r.c}</code></td><td colspan="5" style="color:#ff8a82">lecture impossible : ${_esc(String(r.err))}</td></tr>`:`<tr><td><code>${r.c}</code></td><td class="num">${r.n}</td><td class="num">${invMB(r.bytes)}</td><td class="num" style="color:${r.maxB>800000?'#ff8a82':r.maxB>500000?'#ffd27a':'inherit'}">${invMB(r.maxB)}</td><td class="num">${r.img?r.img+' · '+invMB(r.imgB):'—'}</td><td><small>${r.maxB>800000?'proche de la limite de 1 Mo par document':r.img?'→ Storage':''}</small></td></tr>`).join('')}</tbody></table></div>
+    ${(()=>{ const K=ok.flatMap(r=>(r.ko||[]).map(k=>({...k,c:r.c}))); return K.length?`<div class="inv-ko"><b>⚠ ${K.length} document(s) seraient refusés par l’import du Cockpit</b>${K.slice(0,30).map(k=>`<div><code>${k.c}/${_esc(k.id)}</code> · ${k.why}</div>`).join('')}${K.length>30?`<div>+ ${K.length-30} autre(s)</div>`:''}<small>À corriger avant la sauvegarde finale (photo trop lourde à reprendre, machine à alléger…). Demandez-moi si besoin.</small></div>`:`<div class="inv-ok">✓ Compatible avec l’import du Cockpit (page Production ORC) : aucun document trop lourd, trop imbriqué ou mal identifié.</div>`; })()}
     <div class="req-actions"><button class="btn btn-outline" onclick="invCopy()">📋 Copier le rapport</button><button class="btn btn-outline" onclick="invExport(false)">⬇ Sauvegarde sans images</button><button class="btn btn-primary" onclick="invExport(true)">⬇ Sauvegarde complète (JSON)</button></div>
-    <p class="caisse-note">La sauvegarde télécharge toutes les collections dans un fichier JSON (identifiants conservés). À faire avant toute migration.</p>`; }
+    <p class="caisse-note">Pour le Cockpit, prenez la <b>sauvegarde complète</b> : l’import refuse la version sans images. Fichier JSON, identifiants conservés : un réimport ne crée jamais de doublon.</p>`; }
 function invCopy(){ const R=window._invRows; const txt='Inventaire Firestore enogia-checklist – '+new Date().toLocaleString('fr-FR')+'\n\n| Collection | Documents | Volume | Plus gros doc | Images base64 |\n|---|---|---|---|---|\n'+R.map(r=>r.err?`| ${r.c} | erreur ${r.err} | | | |`:`| ${r.c} | ${r.n} | ${invMB(r.bytes)} | ${invMB(r.maxB)} | ${r.img?r.img+' ('+invMB(r.imgB)+')':'0'} |`).join('\n');
   navigator.clipboard.writeText(txt).then(()=>toast('Rapport copié','ok')).catch(()=>alert(txt)); }
 function invExport(withImg){ const strip=v=>typeof v==='string'&&v.startsWith('data:image')?'[image retirée]':Array.isArray(v)?v.map(strip):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,strip(x)])):v;
