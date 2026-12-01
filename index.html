@@ -891,6 +891,15 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .cam-tg{display:inline-flex !important;align-items:center;gap:5px;margin:0 0 0 6px !important;text-transform:none !important;letter-spacing:0 !important;font-size:11.5px !important;color:var(--text2) !important}.cam-tg input{width:auto !important}
 .qa-kind{background:#9b7bff22;color:#c3b1ff;border-color:#9b7bff66}
 .qa-pin.plan{transform:translate(-50%,-50%);z-index:3}
+.rate-cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 14px;margin-top:8px}.rate-cfg label{display:flex !important;justify-content:space-between;align-items:center;margin:0 !important;text-transform:none !important;letter-spacing:0 !important;font-size:12.5px !important;color:var(--text2) !important;padding:4px 0;border-bottom:1px solid #ffffff0d}.rate-cfg input{width:56px !important;padding:4px 6px !important;text-align:right}
+.rate-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.rate-card{background:#00364a;border:1px solid var(--border);border-top:4px solid var(--c);border-radius:12px;padding:12px}
+.rate-h{display:flex;align-items:center;gap:10px}.rate-g{width:42px;height:42px;border-radius:10px;background:var(--c);color:#06222c;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rate-h b{font-size:15px}.rate-h small{display:block;font-size:11.5px;color:var(--text3)}.rate-h em{margin-left:auto;font-style:normal;font-size:26px;font-weight:800;color:var(--c)}.rate-h em small{font-size:12px;color:var(--text3);font-weight:400;display:inline}
+.rate-bar{height:7px;border-radius:4px;background:#ffffff12;margin:10px 0 6px;overflow:hidden}.rate-bar i{display:block;height:100%;background:var(--c)}
+.rate-meta{font-size:12px;color:var(--text2)}.rate-meta small{color:var(--text3);font-size:10.5px}
+.rate-why{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.rate-why span{font-size:11px;background:#ffffff0d;border-radius:6px;padding:2px 7px;color:var(--text2)}.rate-why b{color:#ff8a82}
+.rate-hist{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:10px}.rate-hist i{flex:1;max-width:18px;border-radius:3px 3px 1px 1px;cursor:pointer;opacity:.85}
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -7840,6 +7849,49 @@ function renderCostPane(list){
   return h;
 }
 
+// ===================== NOTATION DES FOURNISSEURS (à partir des contrôles réception) =====================
+// Chaque point relevé à la réception retire des points : la note d'un contrôle part de 100.
+let rateCfg={loaded:false,minor:2,major:5,blocking:15,dimNok:3,reserves:5,rejected:20,notReworked:8,recvNok:3,months:12};
+async function rateLoad(){ if(rateCfg.loaded||!window._fsGetDoc) return; rateCfg.loaded=true; try{ const s=await window._fsGetDoc(window._fsDoc(window._db,'planConfig','supplierRating')); if(s.exists()){ rateCfg={...rateCfg,...s.data(),loaded:true}; if(typeof dashTab!=='undefined'&&dashTab==='four') renderDashboard(); if(document.getElementById('scQualite').classList.contains('active')) renderQualite(); } }catch(e){} }
+async function rateSet(k,v){ if(!(typeof isTimeAdmin==='function'&&isTimeAdmin())) return; rateCfg[k]=Math.max(0,+v||0); try{ const {loaded,...d}=rateCfg; await window._fsSetDoc(window._fsDoc(window._db,'planConfig','supplierRating'),d); }catch(e){ alert('Enregistrement impossible : '+(e.message||e)); } renderDashboard(); }
+// Un contrôle réception = un contrôle en entrée, ou la réception atelier validée d'un dossier TÜV
+const isRecvControl=d=>d.kind==='entree'||!!(d.reception&&d.reception.validatedAt);
+function inspPenalty(d){
+  const L=[], add=(label,n,pts)=>{ if(n>0&&pts>0) L.push({label,n,pts:n*pts}); };
+  const df=(d.defects||[]); add('Défauts bloquants',df.filter(x=>x.sev==='blocking').length,rateCfg.blocking); add('Défauts majeurs',df.filter(x=>(x.sev||'major')==='major').length,rateCfg.major); add('Défauts mineurs',df.filter(x=>x.sev==='minor').length,rateCfg.minor);
+  if(d.kind==='entree'){ const st=qaStats(d); add('Cotes hors tolérance',st.dNok,rateCfg.dimNok); }
+  if(d.reception&&d.reception.validatedAt){ const r=qaRecvStats(d); add('Défauts non repris par le fournisseur',r.notFixed,rateCfg.notReworked); add('Contrôles réception NOK',r.cNok,rateCfg.recvNok); }
+  const verdict=d.kind==='entree'?d.status:(d.reception&&d.reception.status);
+  if(verdict==='rejected') add('Refus à la réception',1,rateCfg.rejected); else if(verdict==='reserves') add('Acceptation avec réserves',1,rateCfg.reserves);
+  const pen=L.reduce((a,x)=>a+x.pts,0); return {score:Math.max(0,100-pen),pen,lines:L};
+}
+const rateGrade=s=>s==null?{g:'—',lab:'Pas encore noté',c:'var(--text3)'}:s>=90?{g:'A',lab:'Excellent',c:'#2ee07a'}:s>=75?{g:'B',lab:'Satisfaisant',c:'#7fe3d8'}:s>=60?{g:'C',lab:'Sous surveillance',c:'#f2c230'}:{g:'D',lab:'Plan d’action requis',c:'#ff3b30'};
+function supplierRatings(){
+  rateLoad(); const lim=new Date(); lim.setMonth(lim.getMonth()-(+rateCfg.months||12)); const by={};
+  (typeof qaList!=='undefined'?qaList:[]).filter(isRecvControl).forEach(d=>{ const dt=new Date(d.kind==='entree'?(d.signedAt||d.inspectionDate||d.createdAt):d.reception.validatedAt); if(dt<lim) return;
+    const k=supKey(d.supplier), S=by[k]=by[k]||{key:k,name:(d.supplier||'—').trim(),list:[]}; S.list.push({d,dt,...inspPenalty(d)}); });
+  return Object.values(by).map(S=>{ S.list.sort((a,b)=>a.dt-b.dt); const n=S.list.length, score=n?S.list.reduce((a,x)=>a+x.score,0)/n:null;
+    const last=S.list.slice(-3), prev=S.list.slice(-6,-3), tr=last.length&&prev.length?last.reduce((a,x)=>a+x.score,0)/last.length-prev.reduce((a,x)=>a+x.score,0)/prev.length:null;
+    const agg={}; S.list.forEach(x=>x.lines.forEach(l=>{ agg[l.label]=(agg[l.label]||0)+l.pts; }));
+    return {...S,n,score,trend:tr,pen:S.list.reduce((a,x)=>a+x.pen,0),agg}; }).sort((a,b)=>(b.score??-1)-(a.score??-1));
+}
+function renderRatingSection(){
+  const R=supplierRatings(), adm=typeof isTimeAdmin==='function'&&isTimeAdmin();
+  const cfg=[['blocking','Défaut bloquant'],['major','Défaut majeur'],['minor','Défaut mineur'],['dimNok','Cote hors tolérance'],['notReworked','Défaut non repris (réception atelier)'],['recvNok','Contrôle réception NOK'],['reserves','Acceptation avec réserves'],['rejected','Refus à la réception']];
+  let h=`<div class="db-card"><h3>🏅 Notation des fournisseurs <small>contrôles réception des ${rateCfg.months} derniers mois · chaque point relevé fait baisser la note</small></h3>
+    <details class="cam-cfg" style="margin:6px 0 10px"><summary>⚙️ Barème des pénalités${adm?'':' (lecture seule)'}</summary><div class="rate-cfg">${cfg.map(([k,l])=>`<label>${l}<span>−<input type="number" min="0" value="${rateCfg[k]}" ${adm?'':'disabled'} onchange="rateSet('${k}',this.value)"> pts</span></label>`).join('')}<label>Période glissante<span><input type="number" min="1" value="${rateCfg.months}" ${adm?'':'disabled'} onchange="rateSet('months',this.value)"> mois</span></label></div>
+      <small class="caisse-note">Note d’un contrôle = 100 − pénalités (minimum 0). Note du fournisseur = moyenne de ses contrôles réception sur la période. A ≥ 90 · B ≥ 75 · C ≥ 60 · D &lt; 60.</small></details>`;
+  if(!R.length) return h+`<p class="db-ok" style="color:var(--text3)">Aucun contrôle réception sur la période : créez un « Contrôle en entrée » dans Qualité fournisseur, ou validez la réception atelier d’un dossier TÜV.</p></div>`;
+  h+=`<div class="rate-grid">${R.map((s,i)=>{ const G=rateGrade(s.score), top=Object.entries(s.agg).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    return `<div class="rate-card" style="--c:${G.c}"><div class="rate-h"><span class="rate-g">${G.g}</span><div><b>${_esc(s.name)}</b><small>${G.lab}</small></div><em>${s.score==null?'—':Math.round(s.score)}<small>/100</small></em></div>
+      <div class="rate-bar"><i style="width:${s.score||0}%"></i></div>
+      <div class="rate-meta">${s.n} contrôle(s) · −${Math.round(s.pen)} pts au total${s.trend!=null?` · <span style="color:${s.trend>=0?'#7fe3d8':'#ff8a82'}">${s.trend>=0?'▲':'▼'} ${Math.abs(Math.round(s.trend))} pts</span> <small>(3 derniers vs 3 précédents)</small>`:''}</div>
+      ${top.length?`<div class="rate-why">${top.map(([l,p])=>`<span>${_esc(l)} <b>−${p}</b></span>`).join('')}</div>`:'<div class="rate-why"><span>Aucune pénalité</span></div>'}
+      <div class="rate-hist">${s.list.slice(-12).map(x=>`<i title="${_esc(x.d.pj)} · ${x.dt.toLocaleDateString('fr-FR')} · ${x.score}/100" style="height:${Math.max(6,x.score)}%;background:${rateGrade(x.score).c}" onclick="showQualite();qaOpen('${x.d.id}')"></i>`).join('')}</div></div>`; }).join('')}</div>
+    <p class="caisse-note">Les barres montrent la note de chaque contrôle, du plus ancien au plus récent (un clic ouvre le dossier).</p></div>`;
+  return h;
+}
+
 // ===================== TABLEAU DE BORD : FOURNISSEURS =====================
 const supKey=s=>String(s||'').trim().toUpperCase().replace(/\s+/g,' ').replace(/\b(SP\.? Z O\.?O\.?|SAS|SARL|SA|GMBH|LTD)\b\.?/g,'').trim()||'—';
 function supplierStats(){
@@ -7865,11 +7917,12 @@ function supplierStats(){
   }).sort((a,b)=>(b.score??-1)-(a.score??-1)||b.insp-a.insp);
 }
 function renderSupplierPane(){
+  const RS=renderRatingSection();
   const L=supplierStats();
-  if(!L.length) return `<div class="db-card"><p class="db-ok" style="color:var(--text2)">Aucun dossier de réception fournisseur pour le moment. Les données apparaîtront dès les premiers contrôles TÜV dans 🔍 Qualité fournisseur.</p></div>`;
+  if(!L.length) return RS+`<div class="db-card"><p class="db-ok" style="color:var(--text2)">Aucun dossier de réception fournisseur pour le moment. Les données apparaîtront dès les premiers contrôles TÜV dans 🔍 Qualité fournisseur.</p></div>`;
   const col=v=>v==null?'var(--text3)':v>=85?'#2ee07a':v>=65?'#ffd27a':'#ff8a82', pc=v=>v==null?'—':Math.round(v)+' %';
   const best=L.find(s=>s.score!=null), all=L.reduce((a,s)=>({insp:a.insp+s.insp,acc:a.acc+s.acc,fixed:a.fixed+s.fixed,toFix:a.toFix+s.toFix,late:a.late+s.late}),{insp:0,acc:0,fixed:0,toFix:0,late:0});
-  let h=`<div class="db-tiles">
+  let h=RS+`<div class="dash-section-title">Contrôles chez le fournisseur (TÜV NORD)</div><div class="db-tiles">
     <div class="db-tile" style="border-top-color:var(--accent)"><span>🏭 Fournisseurs suivis</span><b>${L.length}</b><small>${all.insp} inspection${all.insp>1?'s':''} clôturée${all.insp>1?'s':''}</small></div>
     <div class="db-tile" style="border-top-color:#2ee07a"><span>🥇 Le plus performant</span><b style="font-size:22px;color:#7fe3d8">${best?_esc(best.name):'—'}</b><small>${best?'score '+best.score+'/100':'pas encore de donnée'}</small></div>
     <div class="db-tile" style="border-top-color:#2b8fd6"><span>✅ Acceptés 1er passage</span><b style="color:${col(all.insp?all.acc/all.insp*100:null)}">${pc(all.insp?all.acc/all.insp*100:null)}</b><small>tous fournisseurs</small></div>
@@ -8034,11 +8087,11 @@ function qaBack(){ qaOpenId=null; qaWatchPhotos(null); renderQualite(); }
 const qaLocked=d=>['accepted','reserves','rejected'].includes(d.status)&&!(typeof isTimeAdmin==='function'&&isTimeAdmin());
 // ---------- dossier ----------
 function renderQaDossier(el){
-  qaEnsurePlan(qaCur());
+  qaEnsurePlan(qaCur()); if(typeof rateLoad==='function') rateLoad();
   const d=qaCur(), T=qaTpl(d), s=qaStats(d), lock=qaLocked(d);
   const sy=window.scrollY;
   let h=`<div class="qa-dh"><button class="btn btn-outline btn-sm" onclick="qaBack()">← ${L_('Files','Dossiers')}</button>
-    <div class="qa-dt"><b>${_esc(d.pj)}</b> ${d.kind==='entree'?'<span class="qa-st qa-kind">Contrôle en entrée</span> ':''}${qaStLbl(d.status)}<small>${_esc((MODELS[d.gamme]||{}).name||'')} · ${_esc(d.supplier||'—')}${d.supplierSn?' · S/N '+_esc(d.supplierSn):''} · ${L_('Inspector','Inspecteur')} : ${_esc(d.inspector||'—')} · ${_esc(T.doc)} · ${L_('Drawing','Plan')} ${_esc(qaPlan(d).ref||'')}</small></div>
+    <div class="qa-dt"><b>${_esc(d.pj)}</b> ${d.kind==='entree'?'<span class="qa-st qa-kind">Contrôle en entrée</span> ':''}${!isInspector()&&isRecvControl(d)?(()=>{ const P=inspPenalty(d), G=rateGrade(P.score); return `<span class="qa-st" style="background:${G.c}22;color:${G.c};border-color:${G.c}66" title="${_esc(P.lines.map(l=>l.label+' ×'+l.n+' : −'+l.pts).join(' · ')||'Aucune pénalité')}">Note ${P.score}/100</span> `; })():''}${qaStLbl(d.status)}<small>${_esc((MODELS[d.gamme]||{}).name||'')} · ${_esc(d.supplier||'—')}${d.supplierSn?' · S/N '+_esc(d.supplierSn):''} · ${L_('Inspector','Inspecteur')} : ${_esc(d.inspector||'—')} · ${_esc(T.doc)} · ${L_('Drawing','Plan')} ${_esc(qaPlan(d).ref||'')}</small></div>
     ${isInspector()?'':`<button class="btn btn-outline btn-sm" onclick="qaPlanOpen('${d.id}')">📅 ${d.inspectionDate?new Date(qaDayKey(d.inspectionDate)+'T12:00').toLocaleDateString('fr-FR'):'Planifier'}</button>`}<button class="btn btn-outline btn-sm" onclick="qaReport()">📄 ${L_('Report','Rapport')}</button></div>
     <div class="qa-prog">${d.kind==='entree'?`<div><span>📍 Défauts relevés</span><b style="color:${(d.defects||[]).length?'#ff8a82':'#7fe3d8'}">${(d.defects||[]).length}</b></div>`:`<div><span>☑ ${L_('Checklist','Checklist')}</span><i><s style="width:${s.items?s.done/s.items*100:0}%"></s></i><b>${s.done}/${s.items}</b></div>`}
       <div><span>📐 ${L_('Required dimensions','Cotes obligatoires')}</span><i><s style="width:${s.req?s.reqDone/s.req*100:0}%"></s></i><b>${s.reqDone}/${s.req}</b></div>
@@ -8151,7 +8204,8 @@ function qaRenderClose(d,T,s,lock){
     return `<div class="db-card"><h3>Bilan du contrôle en entrée</h3>
     <div class="db-tiles"><div class="db-tile" style="border-top-color:${df.length?'#ff3b30':'var(--green)'}"><span>📍 Défauts relevés</span><b style="color:${df.length?'#ff8a82':'var(--green)'}">${df.length}</b><small>${nOpen} ouvert(s) · ${df.filter(x=>x.kind==='plan').length} sur plan · ${df.filter(x=>x.pos).length} en 3D</small></div>
       <div class="db-tile" style="border-top-color:#2b8fd6"><span>📐 Cotes mesurées</span><b>${s.dDone}/${s.dims}</b><small>${s.dNok} hors tolérance</small></div>
-      <div class="db-tile" style="border-top-color:#9b7bff"><span>📷 Photos</span><b>${s.photos}</b><small>rattachées au dossier</small></div></div>
+      <div class="db-tile" style="border-top-color:#9b7bff"><span>📷 Photos</span><b>${s.photos}</b><small>rattachées au dossier</small></div>
+      ${(()=>{ const P=inspPenalty(d), G=rateGrade(P.score); return `<div class="db-tile" style="border-top-color:${G.c}"><span>🏅 Note du contrôle</span><b style="color:${G.c}">${P.score}/100</b><small>${P.lines.length?P.lines.map(l=>l.label.toLowerCase()+' −'+l.pts).join(' · '):'aucune pénalité'} · compte dans la note de ${_esc(d.supplier||'ce fournisseur')}</small></div>`; })()}</div>
     ${lock?'':`<label>Verdict</label><div class="qa-seg big">${['accepted','reserves','rejected'].map(k=>`<button class="${window._qaVerdict===k?'on '+k:''}" onclick="window._qaVerdict='${k}';renderQualite()">${QA_ST[k][1]}</button>`).join('')}</div>
     <label>Réserves / actions demandées au fournisseur</label><textarea id="qaVN" class="qa-com">${_esc(d.verdictNote||'')}</textarea>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div><label>Signataire</label><select id="qaSR"><option value="RPI">RPI</option><option value="Contrôleur entrée" ${/contr/i.test(d.signRole||'')?'selected':''}>Contrôleur entrée</option></select></div><div><label>Nom</label><input id="qaSN" value="${_esc(d.inspector||me)}" autocomplete="off"></div></div>
