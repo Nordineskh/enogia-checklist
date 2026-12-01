@@ -882,6 +882,13 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .inv-ok{background:#2aa99e14;border:1px solid #2aa99e55;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;color:#7fe3d8}
 .item-card.has-kit{position:relative;padding-bottom:22px}
 .item-kit{position:absolute;right:14px;bottom:6px;font-size:11px;color:var(--text3);letter-spacing:.2px;pointer-events:none}
+.cam-cfg{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:12px}.cam-cfg summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.cam-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin-top:10px}.cam-grid h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text3)}
+.cam-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:7px 0;border-top:1px solid #ffffff0d;font-size:13px}.cam-row label{display:flex !important;align-items:center;gap:5px;margin:0 !important;text-transform:none !important;letter-spacing:0 !important;font-size:12.5px !important;color:var(--text2) !important}.cam-row input{width:70px !important;padding:5px 7px !important}.cam-row small{flex-basis:100%;color:var(--text3);font-size:11px}
+.cam-in{width:58px !important;padding:4px 6px !important;text-align:right}.cam-in.w{width:96px !important}
+.cam-trend{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:170px;padding-top:6px}.cam-trend>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.cam-trend i{display:block;width:70%;min-height:2px;background:linear-gradient(180deg,#2aa99e,#1b84cf);border-radius:5px 5px 2px 2px}.cam-trend b{font-size:10.5px;color:var(--text2)}.cam-trend small{font-size:11px;color:var(--text3)}.cam-trend em{font-style:normal;font-size:10px;color:#ffd27a}
+@media (max-width:900px){ .cam-grid{grid-template-columns:1fr} }
+.cam-tg{display:inline-flex !important;align-items:center;gap:5px;margin:0 0 0 6px !important;text-transform:none !important;letter-spacing:0 !important;font-size:11.5px !important;color:var(--text2) !important}.cam-tg input{width:auto !important}
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -4773,7 +4780,7 @@ async function renderDashboard(){
   const zoneLbl={z1:'Montage méca',z2:'Montage élec',z3:'Banc d’essai',z4:'Conditionnement'};
   const andonDot={red:'#ff3b30',orange:'#ff9f1a',blue:'#2b8fd6',green:'#2ee07a',idle:'#7a8b92'};
   // --- onglets ---
-  const tabs=[['syn','🏠 Synthèse'],['mach','🏭 Machines'],['qual','⚠️ Qualité'],['temps','⏱ Temps'],['flux','📅 Planning & flux'],['stock','📦 Stock'],['four','🏭 Fournisseurs'],['couts','💶 Coûts']];
+  const tabs=[['syn','🏠 Synthèse'],['mach','🏭 Machines'],['qual','⚠️ Qualité'],['temps','⏱ Temps'],['flux','📅 Planning & flux'],['stock','📦 Stock'],['four','🏭 Fournisseurs'],['couts','💶 Coûts'],['cam2','📐 CA / m²']];
   html+=`<div class="db-tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="${dashTab===k?'on':''}" onclick="setDashTab('${k}')">${l}${k==='syn'&&todo.length?` <span class="db-n">${todo.length}</span>`:''}</button>`).join('')}</div>`;
   const pane=(k,inner)=>`<div class="db-pane" data-tab="${k}" ${dashTab===k?'':'hidden'}>${inner}</div>`;
   // Synthèse
@@ -4806,6 +4813,7 @@ async function renderDashboard(){
     <div class="db-card"><h3>Articles à recommander</h3>${stockAlerts.length?`<div class="db-todo">${stockAlerts.sort((a,b)=>(stockStatus(a)==='rupture'?0:1)-(stockStatus(b)==='rupture'?0:1)).map(a=>`<div class="db-td ${stockStatus(a)==='rupture'?'r':'o'}"><span class="ic">${stockStatus(a)==='rupture'?'🔴':'🟠'}</span><div><b>${_esc(a.designation)}</b><small>${_esc(a.ref)}${a.emplacement?' · '+_esc(a.emplacement):''} · stock ${a.qty??'?'} / seuil ${a.seuil||0}</small></div><button class="btn btn-outline btn-sm" onclick="showStock();setTimeout(()=>openBin('${a.id}','in'),300)">Réception</button></div>`).join('')}</div>`:'<p class="db-ok">✓ Tous les articles sont au-dessus de leur seuil.</p>'}<div style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="showStock()">Ouvrir le stock</button></div></div>`+(typeof renderManqSection==='function'?renderManqSection():''));
   html+=pane('four',typeof renderSupplierPane==='function'?renderSupplierPane():'');
   html+=pane('couts',typeof renderCostPane==='function'?renderCostPane(monthSessions):'');
+  html+=pane('cam2',typeof renderCam2Pane==='function'?renderCam2Pane():'');
   el.innerHTML = html;
 }
 let dashTab='syn';
@@ -7697,6 +7705,67 @@ function invExport(withImg){ const strip=v=>typeof v==='string'&&v.startsWith('d
   const data={project:'enogia-checklist',exportedAt:new Date().toISOString(),withImages:withImg,collections:withImg?window._invData:strip(window._invData)};
   const b=new Blob([JSON.stringify(data)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='enogia-checklist-'+(withImg?'complet':'sans-images')+'-'+todayKey()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
 
+// ===================== TABLEAU DE BORD : CA PAR M² (utile et effectif) =====================
+let surfCfg={loaded:false,clearance:0.5,ateliers:[{name:'Atelier 1',utile:400,zones:4,zoneM2:40,prod:true},{name:'Atelier 2',utile:380,zones:0,zoneM2:0,prod:true,note:'zone de stock + zone de préparation'}],
+  footprints:{eno180mtv3:[3.04,1.8],eno180ltv3:[2.8,1.8],eno100ltv3:[2.4,1.7],eno40ltv3:[2,1.2],eno20ltv3:[1.3,0.8]},prices:{},pjPrices:{}};
+async function surfLoad(){ if(surfCfg.loaded||!window._fsGetDoc) return; surfCfg.loaded=true; try{ const s=await window._fsGetDoc(window._fsDoc(window._db,'planConfig','surfaces')); if(s.exists()){ const d=s.data(); surfCfg={...surfCfg,...d,footprints:{...surfCfg.footprints,...(d.footprints||{})},loaded:true}; if(typeof dashTab!=='undefined'&&dashTab==='cam2') renderDashboard(); } }catch(e){} }
+async function surfSave(){ if(!(typeof isTimeAdmin==='function'&&isTimeAdmin())) return; try{ const {loaded,...d}=surfCfg; await window._fsSetDoc(window._fsDoc(window._db,'planConfig','surfaces'),d); }catch(e){ alert('Enregistrement impossible : '+(e.message||e)); } renderDashboard(); }
+function surfSet(path,v){ const n=v===''?null:+String(v).replace(',','.'); const p=path.split('.'); let o=surfCfg; for(let i=0;i<p.length-1;i++){ o[p[i]]=o[p[i]]??(/^\d+$/.test(p[i+1])?[]:{}); o=o[p[i]]; } const k=p[p.length-1]; if(n==null||isNaN(n)) delete o[k]; else o[k]=n; surfSave(); }
+const GAMME_NAME=g=>(MODELS[g]||{}).name||({eno20ltv3:'ENO 20 LTV3'}[g])||g;
+const footM2=g=>{ const f=surfCfg.footprints[g]; if(!f) return 0; const c=+surfCfg.clearance||0; return (f[0]+2*c)*(f[1]+2*c); };
+const priceOf=s=>{ const p=(surfCfg.pjPrices||{})[String(s.id)]; return p>0?p:((surfCfg.prices||{})[s.modelId]||0); };
+function workdaysBetween(a,b){ let n=0; const d=new Date(a); d.setHours(12,0,0,0); const e=new Date(b); e.setHours(12,0,0,0); while(d<=e){ if(isWorkday(d)) n++; d.setDate(d.getDate()+1); } return n; }
+function sessEnd(s){ let last=null, all=true; (s.steps||[]).forEach(st=>(st.items||[]).forEach(it=>{ if(!it.opDone) all=false; if(it.opAt&&(!last||it.opAt>last)) last=it.opAt; })); if(!all) return null; const dc=(typeof dashCache!=='undefined'&&dashCache[String(s.id)])||{}; return dc.realEnd||dc.finReelle||last||s.started; }
+// Une période = un mois civil. Valeur produite = prix × part des sous-étapes validées (OP) dans la période ; CA livré = prix des machines terminées dans la période.
+function camPeriod(y,m){
+  const d0=new Date(y,m,1,0,0,0), d1=new Date(y,m+1,0,23,59,59), now=new Date(), wd=workdaysBetween(d0,d1<now?d1:now)||workdaysBetween(d0,d1);
+  const rows=[];
+  sessions.forEach(s=>{ const st=s.started?new Date(s.started):null; if(!st||st>d1) return; const endIso=sessEnd(s), en=endIso?new Date(endIso):null; if(en&&en<d0) return;
+    const a=st<d0?d0:st, b=en?(en>d1?d1:en):(d1<now?d1:now); if(b<a) return; const days=workdaysBetween(a,b);
+    let tot=0, gained=0; (s.steps||[]).forEach(x=>(x.items||[]).forEach(it=>{ tot++; if(it.opDone&&it.opAt){ const t=new Date(it.opAt); if(t>=d0&&t<=d1) gained++; } }));
+    const price=priceOf(s), area=footM2(s.modelId), share=tot?gained/tot:0, delivered=en&&en>=d0&&en<=d1;
+    rows.push({s,pj:(s.projet&&s.projet!=='–'?s.projet:'')||(s.serie&&s.serie!=='–'?s.serie:'—'),g:s.modelId,price,area,days,m2d:area*days,share,vp:price*share,ca:delivered?price:0,delivered,endIso}); });
+  const utile=surfCfg.ateliers.filter(a=>a.prod).reduce((x,a)=>x+(+a.utile||0),0), zones=surfCfg.ateliers.reduce((x,a)=>x+(+a.zones||0)*(+a.zoneM2||0),0);
+  const m2d=rows.reduce((x,r)=>x+r.m2d,0), occ=wd?m2d/wd:0, vp=rows.reduce((x,r)=>x+r.vp,0), ca=rows.reduce((x,r)=>x+r.ca,0);
+  return {d0,d1,wd,rows,utile,zones,m2d,occ,vp,ca,occRate:zones?occ/zones:null};
+}
+function renderCam2Pane(){
+  surfLoad(); const adm=typeof isTimeAdmin==='function'&&isTimeAdmin();
+  const y=+dashSelectedYear, m=+dashSelectedMonth; if(isNaN(y)||isNaN(m)) return '';
+  const P=camPeriod(y,m), eur0=v=>Math.round(v).toLocaleString('fr-FR')+' €', eur2=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:v<100?1:0})+' €';
+  const noPrice=!Object.values(surfCfg.prices||{}).some(v=>v>0)&&!Object.values(surfCfg.pjPrices||{}).some(v=>v>0);
+  const per=(v,a)=>a?v/a:0, mo=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][m]+' '+y;
+  let h=`<details class="cam-cfg" ${noPrice?'open':''}><summary>⚙️ Surfaces, emprises et prix de vente${adm?'':' (lecture seule)'}</summary>
+    <div class="cam-grid">
+      <div><h4>Ateliers</h4>${surfCfg.ateliers.map((a,i)=>`<div class="cam-row"><b>${_esc(a.name)}</b><label>Utile <input type="number" value="${a.utile}" ${adm?'':'disabled'} onchange="surfSet('ateliers.${i}.utile',this.value)"> m²</label><label>Zones <input type="number" value="${a.zones}" ${adm?'':'disabled'} onchange="surfSet('ateliers.${i}.zones',this.value)"> × <input type="number" value="${a.zoneM2}" ${adm?'':'disabled'} onchange="surfSet('ateliers.${i}.zoneM2',this.value)"> m²</label>${a.note?`<small>${_esc(a.note)}</small>`:''}</div>`).join('')}
+        <div class="cam-row"><b>Dégagement autour de chaque machine</b><label><input type="number" step="0.1" value="${surfCfg.clearance}" ${adm?'':'disabled'} onchange="surfSet('clearance',this.value)"> m</label><small>ajouté sur chaque côté de l’emprise (circulation, accès au montage)</small></div></div>
+      <div><h4>Emprise au sol et prix de vente par gamme</h4><table class="stk-table"><thead><tr><th>Gamme</th><th class="num">L × l (m)</th><th class="num">Emprise utilisée</th><th class="num">Prix de vente</th></tr></thead><tbody>
+        ${Object.keys(surfCfg.footprints).map(g=>{ const f=surfCfg.footprints[g]; return `<tr><td style="white-space:nowrap">${_esc(GAMME_NAME(g))}</td><td class="num">${adm?`<input class="cam-in" type="number" step="0.01" value="${f[0]}" onchange="surfSet('footprints.${g}.0',this.value)"> × <input class="cam-in" type="number" step="0.01" value="${f[1]}" onchange="surfSet('footprints.${g}.1',this.value)">`:f[0]+' × '+f[1]}</td><td class="num">${footM2(g).toFixed(2).replace('.',',')} m²</td><td class="num">${adm?`<input class="cam-in w" type="number" step="100" value="${(surfCfg.prices||{})[g]||''}" placeholder="€ HT" onchange="surfSet('prices.${g}',this.value)">`:((surfCfg.prices||{})[g]?eur0(surfCfg.prices[g]):'—')}</td></tr>`; }).join('')}</tbody></table>
+        <small class="caisse-note">Prix de vente HT par défaut ; un prix propre à une affaire se saisit dans le tableau « Par PJ ». Visible par tous, modifiable par l’administrateur.</small></div></div></details>`;
+  if(noPrice) h+=`<div class="qa-warn" style="margin:8px 0">⚠ Renseignez au moins un prix de vente par gamme (ou par PJ) pour calculer le CA.</div>`;
+  h+=`<div class="db-tiles">
+    <div class="db-tile" style="border-top-color:var(--accent)"><span>💶 Valeur produite · ${mo}</span><b>${eur0(P.vp)}</b><small>CA livré : ${eur0(P.ca)}</small></div>
+    <div class="db-tile" style="border-top-color:#2aa99e"><span>📐 CA / m² utile</span><b style="color:#7fe3d8">${eur2(per(P.vp,P.utile))}</b><small>valeur produite · ${eur2(per(P.ca,P.utile))} livré · ${P.utile} m²</small></div>
+    <div class="db-tile" style="border-top-color:#2b8fd6"><span>📏 CA / m² effectif</span><b style="color:#9fdcff">${eur2(per(P.vp,P.occ))}</b><small>valeur produite · ${eur2(per(P.ca,P.occ))} livré</small></div>
+    <div class="db-tile" style="border-top-color:${P.occRate==null?'var(--border)':P.occRate>=.7?'#2ee07a':P.occRate>=.4?'#f2c230':'#ff3b30'}"><span>🧩 Occupation des zones</span><b>${P.occRate==null?'—':Math.round(P.occRate*100)+' %'}</b><small>des ${P.zones} m² de zones de montage, sur ${P.wd} jours ouvrés</small></div>
+    <div class="db-tile" style="border-top-color:#9b7bff"><span>📅 Annualisé</span><b style="color:#c3b1ff">${eur0(per(P.vp,P.utile)*12)}</b><small>valeur produite / m² utile / an (× 12)</small></div></div>
+    <p class="caisse-note">CA / m² utile = CA de la période ÷ surface utile des ateliers. CA / m² effectif = CA ÷ surface réellement occupée par les machines (emprise + dégagement, au prorata des jours ouvrés de présence). Occupation des zones = surface occupée ÷ ${P.zones} m² de zones de montage. Valeur produite = prix de vente × part des sous-étapes validées (OP) dans le mois. CA livré = prix des machines terminées dans le mois.</p>`;
+  // par gamme
+  const G={}; P.rows.forEach(r=>{ const g=G[r.g]=G[r.g]||{g:r.g,n:0,m2d:0,vp:0,ca:0,nd:0}; g.n++; g.m2d+=r.m2d; g.vp+=r.vp; g.ca+=r.ca; if(r.delivered) g.nd++; });
+  const GL=Object.values(G).sort((a,b)=>b.vp-a.vp);
+  h+=`<div class="db-card"><h3>Par gamme</h3><div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>Gamme</th><th class="num">Machines</th><th class="num">m² × jours</th><th class="num">Occupation des zones</th><th class="num">Valeur produite</th><th class="num">CA livré</th><th class="num">Valeur / m² effectif</th><th class="num">Valeur / m²·jour</th><th class="num">Part de la valeur</th></tr></thead><tbody>
+    ${GL.map(g=>{ const occ=P.wd?g.m2d/P.wd:0; return `<tr><td style="white-space:nowrap"><b>${_esc(GAMME_NAME(g.g))}</b></td><td class="num">${g.n}${g.nd?`<small style="color:#7fe3d8"> · ${g.nd} livrée(s)</small>`:''}</td><td class="num">${Math.round(g.m2d)}</td><td class="num">${P.zones?Math.round(occ/P.zones*100)+' %':'—'}</td><td class="num">${eur0(g.vp)}</td><td class="num">${eur0(g.ca)}</td><td class="num"><b>${eur2(per(g.vp,occ))}</b></td><td class="num">${eur2(per(g.vp,g.m2d))}</td><td class="num">${P.vp?Math.round(g.vp/P.vp*100)+' %':'—'}</td></tr>`; }).join('')||'<tr><td colspan="9" style="color:var(--text3)">Aucune machine présente sur la période</td></tr>'}</tbody></table></div></div>`;
+  // par PJ
+  const RL=P.rows.slice().sort((a,b)=>b.vp-a.vp||b.m2d-a.m2d);
+  h+=`<div class="db-card"><h3>Par PJ <small>machines présentes à l’atelier en ${mo}</small></h3><div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>PJ</th><th>Gamme</th><th class="num">Prix de vente</th><th class="num">Emprise</th><th class="num">Jours ouvrés</th><th class="num">m² × jours</th><th class="num">Avancement du mois</th><th class="num">Valeur produite</th><th class="num">Livré</th><th class="num">Valeur / m²·jour</th></tr></thead><tbody>
+    ${RL.map(r=>`<tr><td><b>${_esc(r.pj)}</b></td><td style="white-space:nowrap">${_esc(GAMME_NAME(r.g))}</td><td class="num">${adm?`<input class="cam-in w" type="number" step="100" value="${(surfCfg.pjPrices||{})[String(r.s.id)]||''}" placeholder="${(surfCfg.prices||{})[r.g]||'€'}" title="Prix propre à cette affaire (vide = prix de la gamme)" onchange="surfSet('pjPrices.${r.s.id}',this.value)">`:(r.price?eur0(r.price):'—')}</td><td class="num">${r.area.toFixed(1).replace('.',',')} m²</td><td class="num">${r.days}</td><td class="num">${Math.round(r.m2d)}</td><td class="num">${Math.round(r.share*100)} %</td><td class="num">${eur0(r.vp)}</td><td class="num">${r.delivered?`<span style="color:#7fe3d8">${eur0(r.ca)}</span><small style="display:block;color:var(--text3)">${new Date(r.endIso).toLocaleDateString('fr-FR')}</small>`:'—'}</td><td class="num"><b>${eur2(per(r.vp,r.m2d))}</b></td></tr>`).join('')||'<tr><td colspan="10" style="color:var(--text3)">Aucune machine présente sur la période</td></tr>'}</tbody></table></div></div>`;
+  // tendance 12 mois
+  const T=[]; for(let k=11;k>=0;k--){ const dt=new Date(y,m-k,1); const q=camPeriod(dt.getFullYear(),dt.getMonth()); T.push({lab:['J','F','M','A','M','J','J','A','S','O','N','D'][dt.getMonth()],v:per(q.vp,q.utile),e:per(q.vp,q.occ),o:q.occRate}); }
+  const mx=Math.max(1,...T.map(x=>x.v));
+  h+=`<div class="db-card"><h3>Tendance sur 12 mois <small>valeur produite par m² utile · occupation des zones</small></h3><div class="cam-trend">${T.map(x=>`<div><i style="height:${Math.round(x.v/mx*100)}%" title="${eur2(x.v)} / m² utile · ${x.o==null?'—':Math.round(x.o*100)+' %'} d’occupation"></i><b>${x.v?Math.round(x.v):''}</b><small>${x.lab}</small><em>${x.o==null?'':Math.round(x.o*100)+'%'}</em></div>`).join('')}</div></div>`;
+  return h;
+}
+
 // ===================== TABLEAU DE BORD : COÛTS =====================
 // Taux par défaut : coût moyen chargé d'un technicien en France (≈ 33 k€ brut/an × 1,42 de charges patronales ÷ 1 607 h) ≈ 30 €/h
 let costCfg={rate:30,crew:2,machineCrew:{},stepCrew:{},loaded:false};
@@ -7711,10 +7780,11 @@ function costOfSession(s){
     (st.items||[]).forEach(it=>{ sv+=Math.max(0,rawItemSeconds(it)+(typeof timeCorr==='function'?timeCorr(s.id,si,it.id):0)); }); va+=sv; vaHH+=sv*c;
     (st.reworks||[]).forEach(r=>{ const ov=typeof rwOverride==='function'?rwOverride(s.id,'rw_'+si+'_'+r.id):null; if(ov===0) return; const sec=ov!=null?ov:rwSec(r); rw+=sec; rwHH+=sec*c; nrw++; rwByType[r.type]=(rwByType[r.type]||0)+sec*c; }); });
   const stopH=(typeof arretList==='function'?arretList([s]):[]).reduce((a,x)=>a+x.h,0), crew=crewMachine(s);
-  const R=costCfg.rate||0, vaH=va/3600, rwH=rw/3600, stH=stopH, hhVa=vaHH/3600, hhRw=rwHH/3600, hhSt=stopH*crew;
+  const R=costCfg.rate||0, vaH=va/3600, rwH=rw/3600, stH=stopH, hhVa=vaHH/3600, hhRw=rwHH/3600, hhSt=costCfg.stopLabor?stopH*crew:0;   // en fabrication à la commande, les techniciens passent sur une autre machine : pas de main-d'œuvre perdue par défaut
   const RP=replFor(s.id), rpC=RP.reduce((a,r)=>a+(+r.total||0),0);
-  return {s,pj:(s.projet&&s.projet!=='–'?s.projet:'')||(s.serie&&s.serie!=='–'?s.serie:'—'),model:(MODELS[s.modelId]||{}).name||s.modelId||'—',done:calcProgress(s).pct>=100,crew,
-    vaH,rwH,stH,hhVa,hhRw,hhSt,nrw,rwByType,nrp:RP.length,rpC,op:hhVa*R,rwC:hhRw*R,stC:hhSt*R,nvaC:(hhRw+hhSt)*R,tot:(hhVa+hhRw+hhSt)*R+rpC};
+  const surfDays=stopH/9, surfC=(costCfg.stopSurface!==false&&typeof footM2==='function')?surfDays*footM2(s.modelId)*(window._camRate||0):0;   // journée d'atelier : 7 h 30 – 16 h 30
+  return {surfC,stMo:hhSt*R,s,pj:(s.projet&&s.projet!=='–'?s.projet:'')||(s.serie&&s.serie!=='–'?s.serie:'—'),model:(MODELS[s.modelId]||{}).name||s.modelId||'—',done:calcProgress(s).pct>=100,crew,
+    vaH,rwH,stH,hhVa,hhRw,hhSt,nrw,rwByType,nrp:RP.length,rpC,op:hhVa*R,rwC:hhRw*R,stC:hhSt*R+surfC,nvaC:(hhRw+hhSt)*R+surfC,tot:(hhVa+hhRw+hhSt)*R+rpC+surfC};
 }
 async function costSaveObj(){ try{ const {loaded,...d}=costCfg; await window._fsSetDoc(window._fsDoc(window._db,'planConfig','costs'),d); }catch(e){ alert('Enregistrement impossible : '+(e.message||e)); } }
 async function setMachineCrew(sid,v){ if(!(typeof isTimeAdmin==='function'&&isTimeAdmin())) return; costCfg.machineCrew={...(costCfg.machineCrew||{})}; const n=Math.round(+v); if(n>0) costCfg.machineCrew[String(sid)]=n; else delete costCfg.machineCrew[String(sid)]; await costSaveObj(); renderDashboard(); }
@@ -7728,21 +7798,24 @@ function renderStepCrew(){ const box=document.getElementById('crewBox'); if(!box
 async function setStepCrew(g,name,v){ costCfg.stepCrew={...(costCfg.stepCrew||{})}; const m={...(costCfg.stepCrew[g]||{})}; const n=Math.round(+v); if(n>0) m[name]=n; else delete m[name]; costCfg.stepCrew[g]=m; await costSaveObj(); renderStepCrew(); }
 const eur=v=>v==null||isNaN(v)?'—':Math.round(v).toLocaleString('fr-FR')+' €';
 function renderCostPane(list){
-  costLoad();
+  costLoad(); if(typeof surfLoad==='function') surfLoad();
+  try{ const y=+dashSelectedYear, mo=+dashSelectedMonth; let P=camPeriod(y,mo), r=P.m2d?P.vp/P.m2d:0, src='du mois';
+    if(!r){ let vp=0,m2=0; for(let k=1;k<=12;k++){ const d=new Date(y,mo-k,1), q=camPeriod(d.getFullYear(),d.getMonth()); vp+=q.vp; m2+=q.m2d; } r=m2?vp/m2:0; src='moyenne 12 mois'; }
+    window._camRate=r; window._camRateSrc=src; }catch(e){ window._camRate=0; }
   const adm=typeof isTimeAdmin==='function'&&isTimeAdmin(), M=list.map(costOfSession);
   if(!M.length) return '<div class="db-card"><p class="db-ok" style="color:var(--text2)">Aucune machine sur la période.</p></div>';
-  const T=M.reduce((a,x)=>({op:a.op+x.op,rw:a.rw+x.rwC,st:a.st+x.stC,nva:a.nva+x.nvaC,rp:a.rp+x.rpC,nrp:a.nrp+x.nrp,tot:a.tot+x.tot}),{op:0,rw:0,st:0,nva:0,rp:0,nrp:0,tot:0});
+  const T=M.reduce((a,x)=>({op:a.op+x.op,rw:a.rw+x.rwC,st:a.st+x.stC,stMo:a.stMo+x.stMo,surf:a.surf+x.surfC,nva:a.nva+x.nvaC,rp:a.rp+x.rpC,nrp:a.nrp+x.nrp,tot:a.tot+x.tot}),{op:0,rw:0,st:0,stMo:0,surf:0,nva:0,rp:0,nrp:0,tot:0});
   const byG={}; M.forEach(x=>{ const g=byG[x.model]=byG[x.model]||{model:x.model,n:0,nd:0,op:0,rw:0,st:0,nva:0,rp:0,tot:0,opDone:0,totDone:0,vaH:0,hh:0}; g.n++; g.hh+=x.hhVa; g.rp+=x.rpC; g.op+=x.op; g.rw+=x.rwC; g.st+=x.stC; g.nva+=x.nvaC; g.tot+=x.tot; g.vaH+=x.vaH; if(x.done){ g.nd++; g.opDone+=x.op; g.totDone+=x.tot; } });
   const G=Object.values(byG).sort((a,b)=>b.tot-a.tot), mx=Math.max(1,...G.map(g=>g.tot));
   let h=`<div class="cost-cfg"><span>Taux horaire chargé</span>${adm?`<input type="number" min="0" step="1" value="${costCfg.rate}" onchange="costSave('rate',this.value)"> €/h`:`<b>${costCfg.rate} €/h</b>`}
       <span style="margin-left:14px">Personnes par machine (défaut)</span>${adm?`<input type="number" min="1" step="1" value="${costCfg.crew||2}" onchange="costSave('crew',this.value)">`:`<b>${costCfg.crew||2}</b>`}
       <button class="btn btn-outline btn-sm" onclick="openStepCrew()">👥 Renforts par étape${Object.values(costCfg.stepCrew||{}).reduce((a,m)=>a+Object.keys(m||{}).length,0)?' ('+Object.values(costCfg.stepCrew||{}).reduce((a,m)=>a+Object.keys(m||{}).length,0)+')':''}</button>
-      <small>Coût = heures × personnes mobilisées × taux. Production : temps chronométrés (corrigés), multipliés par l’équipe de chaque étape. Arrêts : toute l’équipe de la machine est immobilisée. NVA : reprises + arrêts de production. Remplacements : pièces et matière remplacées en plus de la gamme (quantité × prix unitaire).</small><button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openReplForm({sessionId:(liveSessions[0]||sessions[0]||{}).id})">♻ Ajouter un remplacement</button></div>
+      <small>Arrêts : manque à gagner = jours d’arrêt (9 h) × emprise de la machine × valeur produite par m²·jour (${window._camRate?Math.round(window._camRate).toLocaleString('fr-FR')+' €/m²·jour, '+window._camRateSrc:'renseignez les prix dans l’onglet CA / m²'}). ${adm?`<label class="cam-tg"><input type="checkbox" ${costCfg.stopSurface!==false?'checked':''} onchange="costCfg.stopSurface=this.checked;costSaveObj().then(renderDashboard)"> compter la surface immobilisée</label><label class="cam-tg"><input type="checkbox" ${costCfg.stopLabor?'checked':''} onchange="costCfg.stopLabor=this.checked;costSaveObj().then(renderDashboard)"> compter aussi la main-d’œuvre</label>`:''} Pendant un arrêt, l’équipe avance sur une autre machine : la main-d’œuvre n’est pas comptée par défaut.<br>Coût = heures × personnes mobilisées × taux. Production : temps chronométrés (corrigés), multipliés par l’équipe de chaque étape.  NVA : reprises + arrêts de production. Remplacements : pièces et matière remplacées en plus de la gamme (quantité × prix unitaire).</small><button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openReplForm({sessionId:(liveSessions[0]||sessions[0]||{}).id})">♻ Ajouter un remplacement</button></div>
     <div class="db-tiles">
       <div class="db-tile" style="border-top-color:var(--accent)"><span>💶 Coût total</span><b>${eur(T.tot)}</b><small>${M.length} machine${M.length>1?'s':''} · main-d’œuvre + remplacements</small></div>
       <div class="db-tile" style="border-top-color:#2aa99e"><span>🔧 Coût opérationnel</span><b style="color:#7fe3d8">${eur(T.op)}</b><small>temps de production</small></div>
       <div class="db-tile" style="border-top-color:#ff8a3d"><span>🔁 Coût des reprises</span><b style="color:#ffb37a">${eur(T.rw)}</b><small>${M.reduce((a,x)=>a+x.nrw,0)} reprise(s)</small></div>
-      <div class="db-tile" style="border-top-color:#ff3b30"><span>⛔ Coût des arrêts</span><b style="color:#ff8a82">${eur(T.st)}</b><small>arrêts de production (Andon)</small></div>
+      <div class="db-tile" style="border-top-color:#ff3b30"><span>⛔ Coût des arrêts</span><b style="color:#ff8a82">${eur(T.st)}</b><small>manque à gagner : surface immobilisée${costCfg.stopLabor?` · dont ${eur(T.stMo)} main-d’œuvre`:''}</small></div>
       <div class="db-tile" style="border-top-color:#9b7bff"><span>♻ Remplacements fournitures</span><b style="color:#c3b1ff">${eur(T.rp)}</b><small>${T.nrp} remplacement(s) · surcoût matière</small></div>
       <div class="db-tile" style="border-top-color:#ff3b30"><span>⚠ Coût NVA</span><b style="color:#ff8a82">${eur(T.nva)}</b><small>${T.tot?Math.round(T.nva/T.tot*100):0} % du coût total</small></div></div>`;
   h+=`<div class="db-card"><h3>Par gamme</h3><div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>Gamme</th><th class="num">Machines</th><th class="num">Heures prod.</th><th class="num">Heures-homme</th><th class="num">Coût opérationnel</th><th class="num">Coût op. moyen / machine terminée</th><th class="num">Reprises</th><th class="num">Arrêts</th><th class="num">NVA total</th><th class="num">% NVA</th><th class="num">Remplacements</th><th class="num">Coût total</th><th style="min-width:160px">Répartition</th></tr></thead><tbody>
@@ -7751,7 +7824,7 @@ function renderCostPane(list){
     <p class="caisse-note">Barres : <span style="color:#7fe3d8">■</span> opérationnel · <span style="color:#ffb37a">■</span> reprises · <span style="color:#ff8a82">■</span> arrêts · <span style="color:#c3b1ff">■</span> remplacements.</p></div>`;
   const ML=M.slice().sort((a,b)=>b.nvaC-a.nvaC);
   h+=`<div class="db-card"><h3>Par machine <small>triées par coût NVA</small></h3><div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>PJ</th><th>Gamme</th><th class="num">Équipe</th><th class="num">Heures prod.</th><th class="num">Heures-homme</th><th class="num">Coût opérationnel</th><th class="num">Reprises</th><th class="num">Coût reprises</th><th class="num">Arrêts</th><th class="num">Coût arrêts</th><th class="num">Coût NVA</th><th class="num">Remplacements</th><th class="num">Coût total</th></tr></thead><tbody>
-    ${ML.map(x=>`<tr><td><b>${_esc(x.pj)}</b>${x.done?' <small style="color:#7fe3d8">✓</small>':''}</td><td style="white-space:nowrap">${_esc(x.model)}</td><td class="num">${adm?`<input class="crew-in" type="number" min="1" max="9" value="${x.crew}" title="Personnes mobilisées sur cette machine" onchange="setMachineCrew('${x.s.id}',this.value)">`:x.crew} 👤</td><td class="num">${fmtH(x.vaH)}</td><td class="num">${fmtH(x.hhVa)}</td><td class="num">${eur(x.op)}</td><td class="num">${x.nrw?x.nrw+' · '+fmtH(x.rwH):'—'}</td><td class="num" style="color:${x.rwC?'#ffb37a':'var(--text3)'}">${eur(x.rwC)}</td><td class="num">${x.stH?fmtH(x.stH)+'<small style="display:block;color:var(--text3)">× '+x.crew+' pers.</small>':'—'}</td><td class="num" style="color:${x.stC?'#ff8a82':'var(--text3)'}">${eur(x.stC)}</td><td class="num" style="color:${x.nvaC?'#ff8a82':'var(--text3)'}"><b>${eur(x.nvaC)}</b></td><td class="num" style="color:${x.rpC?'#c3b1ff':'var(--text3)'}">${x.nrp?eur(x.rpC)+'<small style="display:block;color:var(--text3)">'+x.nrp+' pièce(s)</small>':'—'}</td><td class="num"><b>${eur(x.tot)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+    ${ML.map(x=>`<tr><td><b>${_esc(x.pj)}</b>${x.done?' <small style="color:#7fe3d8">✓</small>':''}</td><td style="white-space:nowrap">${_esc(x.model)}</td><td class="num">${adm?`<input class="crew-in" type="number" min="1" max="9" value="${x.crew}" title="Personnes mobilisées sur cette machine" onchange="setMachineCrew('${x.s.id}',this.value)">`:x.crew} 👤</td><td class="num">${fmtH(x.vaH)}</td><td class="num">${fmtH(x.hhVa)}</td><td class="num">${eur(x.op)}</td><td class="num">${x.nrw?x.nrw+' · '+fmtH(x.rwH):'—'}</td><td class="num" style="color:${x.rwC?'#ffb37a':'var(--text3)'}">${eur(x.rwC)}</td><td class="num">${x.stH?fmtH(x.stH)+(costCfg.stopLabor?'<small style="display:block;color:var(--text3)">× '+x.crew+' pers.</small>':''):'—'}</td><td class="num" style="color:${x.stC?'#ff8a82':'var(--text3)'}">${eur(x.stC)}${x.surfC&&costCfg.stopLabor?`<small style="display:block;color:var(--text3)">dont ${eur(x.surfC)} surface</small>`:''}</td><td class="num" style="color:${x.nvaC?'#ff8a82':'var(--text3)'}"><b>${eur(x.nvaC)}</b></td><td class="num" style="color:${x.rpC?'#c3b1ff':'var(--text3)'}">${x.nrp?eur(x.rpC)+'<small style="display:block;color:var(--text3)">'+x.nrp+' pièce(s)</small>':'—'}</td><td class="num"><b>${eur(x.tot)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
   const RT={}; M.forEach(x=>Object.entries(x.rwByType).forEach(([k,v])=>RT[k]=(RT[k]||0)+v/3600*(costCfg.rate||0)));
   const RL=Object.entries(RT).sort((a,b)=>b[1]-a[1]), rmx=RL.length?RL[0][1]:1;
   const RPL=M.flatMap(x=>replFor(x.s.id).map(r=>({...r,model:x.model}))).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
