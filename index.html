@@ -900,6 +900,12 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .rate-meta{font-size:12px;color:var(--text2)}.rate-meta small{color:var(--text3);font-size:10.5px}
 .rate-why{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.rate-why span{font-size:11px;background:#ffffff0d;border-radius:6px;padding:2px 7px;color:var(--text2)}.rate-why b{color:#ff8a82}
 .rate-hist{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:10px}.rate-hist i{flex:1;max-width:18px;border-radius:3px 3px 1px 1px;cursor:pointer;opacity:.85}
+.hm-wrap{margin-bottom:10px}.hm-plan{position:relative;background:#fff;border-radius:12px;border:1px solid var(--border);overflow:hidden}.hm-plan img{width:100%;display:block}
+.qa-bub.hm{transform:translate(-50%,-135%);font-size:10.5px;min-width:28px;height:22px}
+.hm-tag{position:absolute;transform:translate(-50%,-150%);width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#7a8b92;color:#fff;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 1px 5px #0007;display:flex;align-items:center;justify-content:center;padding:0}
+.hm-tag.side{transform:translate(-50%,-50%)}.hm-tag.ok{background:#1a9c6b}.hm-tag.nok{background:#d93025}
+.hm-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}.hm-lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #ffffff0d;font-size:13px}.hm-lrow .qa-seg button{padding:6px 10px;font-size:12px}
+@media (max-width:900px){ .hm-cols{grid-template-columns:1fr} }
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -7851,24 +7857,25 @@ function renderCostPane(list){
 
 // ===================== NOTATION DES FOURNISSEURS (à partir des contrôles réception) =====================
 // Chaque point relevé à la réception retire des points : la note d'un contrôle part de 100.
-let rateCfg={loaded:false,minor:2,major:5,blocking:15,dimNok:3,reserves:5,rejected:20,notReworked:8,recvNok:3,months:12};
+let rateCfg={loaded:false,labelMissing:2,minor:2,major:5,blocking:15,dimNok:3,reserves:5,rejected:20,notReworked:8,recvNok:3,months:12};
 async function rateLoad(){ if(rateCfg.loaded||!window._fsGetDoc) return; rateCfg.loaded=true; try{ const s=await window._fsGetDoc(window._fsDoc(window._db,'planConfig','supplierRating')); if(s.exists()){ rateCfg={...rateCfg,...s.data(),loaded:true}; if(typeof dashTab!=='undefined'&&dashTab==='four') renderDashboard(); if(document.getElementById('scQualite').classList.contains('active')) renderQualite(); } }catch(e){} }
 async function rateSet(k,v){ if(!(typeof isTimeAdmin==='function'&&isTimeAdmin())) return; rateCfg[k]=Math.max(0,+v||0); try{ const {loaded,...d}=rateCfg; await window._fsSetDoc(window._fsDoc(window._db,'planConfig','supplierRating'),d); }catch(e){ alert('Enregistrement impossible : '+(e.message||e)); } renderDashboard(); }
 // Un contrôle réception = un contrôle en entrée, ou la réception atelier validée d'un dossier TÜV
-const isRecvControl=d=>d.kind==='entree'||!!(d.reception&&d.reception.validatedAt);
+const isRecvControl=d=>d.kind==='entree'||d.kind==='faisceau'||!!(d.reception&&d.reception.validatedAt);
 function inspPenalty(d){
   const L=[], add=(label,n,pts)=>{ if(n>0&&pts>0) L.push({label,n,pts:n*pts}); };
   const df=(d.defects||[]); add('Défauts bloquants',df.filter(x=>x.sev==='blocking').length,rateCfg.blocking); add('Défauts majeurs',df.filter(x=>(x.sev||'major')==='major').length,rateCfg.major); add('Défauts mineurs',df.filter(x=>x.sev==='minor').length,rateCfg.minor);
   if(d.kind==='entree'){ const st=qaStats(d); add('Cotes hors tolérance',st.dNok,rateCfg.dimNok); }
+  if(d.kind==='faisceau'){ const H=hmStats(d); add('Longueurs hors tolérance',H.nok,rateCfg.dimNok); add('Étiquettes absentes',H.lnok,rateCfg.labelMissing??2); }
   if(d.reception&&d.reception.validatedAt){ const r=qaRecvStats(d); add('Défauts non repris par le fournisseur',r.notFixed,rateCfg.notReworked); add('Contrôles réception NOK',r.cNok,rateCfg.recvNok); }
-  const verdict=d.kind==='entree'?d.status:(d.reception&&d.reception.status);
+  const verdict=d.kind==='entree'||d.kind==='faisceau'?d.status:(d.reception&&d.reception.status);
   if(verdict==='rejected') add('Refus à la réception',1,rateCfg.rejected); else if(verdict==='reserves') add('Acceptation avec réserves',1,rateCfg.reserves);
   const pen=L.reduce((a,x)=>a+x.pts,0); return {score:Math.max(0,100-pen),pen,lines:L};
 }
 const rateGrade=s=>s==null?{g:'—',lab:'Pas encore noté',c:'var(--text3)'}:s>=90?{g:'A',lab:'Excellent',c:'#2ee07a'}:s>=75?{g:'B',lab:'Satisfaisant',c:'#7fe3d8'}:s>=60?{g:'C',lab:'Sous surveillance',c:'#f2c230'}:{g:'D',lab:'Plan d’action requis',c:'#ff3b30'};
 function supplierRatings(){
   rateLoad(); const lim=new Date(); lim.setMonth(lim.getMonth()-(+rateCfg.months||12)); const by={};
-  (typeof qaList!=='undefined'?qaList:[]).filter(isRecvControl).forEach(d=>{ const dt=new Date(d.kind==='entree'?(d.signedAt||d.inspectionDate||d.createdAt):d.reception.validatedAt); if(dt<lim) return;
+  (typeof qaList!=='undefined'?qaList:[]).filter(isRecvControl).forEach(d=>{ const dt=new Date(d.kind==='entree'||d.kind==='faisceau'?(d.signedAt||d.inspectionDate||d.createdAt):d.reception.validatedAt); if(dt<lim) return;
     const k=supKey(d.supplier), S=by[k]=by[k]||{key:k,name:(d.supplier||'—').trim(),list:[]}; S.list.push({d,dt,...inspPenalty(d)}); });
   return Object.values(by).map(S=>{ S.list.sort((a,b)=>a.dt-b.dt); const n=S.list.length, score=n?S.list.reduce((a,x)=>a+x.score,0)/n:null;
     const last=S.list.slice(-3), prev=S.list.slice(-6,-3), tr=last.length&&prev.length?last.reduce((a,x)=>a+x.score,0)/last.length-prev.reduce((a,x)=>a+x.score,0)/prev.length:null;
@@ -7877,7 +7884,7 @@ function supplierRatings(){
 }
 function renderRatingSection(){
   const R=supplierRatings(), adm=typeof isTimeAdmin==='function'&&isTimeAdmin();
-  const cfg=[['blocking','Défaut bloquant'],['major','Défaut majeur'],['minor','Défaut mineur'],['dimNok','Cote hors tolérance'],['notReworked','Défaut non repris (réception atelier)'],['recvNok','Contrôle réception NOK'],['reserves','Acceptation avec réserves'],['rejected','Refus à la réception']];
+  const cfg=[['blocking','Défaut bloquant'],['major','Défaut majeur'],['minor','Défaut mineur'],['dimNok','Cote hors tolérance'],['notReworked','Défaut non repris (réception atelier)'],['recvNok','Contrôle réception NOK'],['labelMissing','Étiquette absente (faisceau)'],['reserves','Acceptation avec réserves'],['rejected','Refus à la réception']];
   let h=`<div class="db-card"><h3>🏅 Notation des fournisseurs <small>contrôles réception des ${rateCfg.months} derniers mois · chaque point relevé fait baisser la note</small></h3>
     <details class="cam-cfg" style="margin:6px 0 10px"><summary>⚙️ Barème des pénalités${adm?'':' (lecture seule)'}</summary><div class="rate-cfg">${cfg.map(([k,l])=>`<label>${l}<span>−<input type="number" min="0" value="${rateCfg[k]}" ${adm?'':'disabled'} onchange="rateSet('${k}',this.value)"> pts</span></label>`).join('')}<label>Période glissante<span><input type="number" min="1" value="${rateCfg.months}" ${adm?'':'disabled'} onchange="rateSet('months',this.value)"> mois</span></label></div>
       <small class="caisse-note">Note d’un contrôle = 100 − pénalités (minimum 0). Note du fournisseur = moyenne de ses contrôles réception sur la période. A ≥ 90 · B ≥ 75 · C ≥ 60 · D &lt; 60.</small></details>`;
@@ -7897,7 +7904,7 @@ const supKey=s=>String(s||'').trim().toUpperCase().replace(/\s+/g,' ').replace(/
 function supplierStats(){
   const by={};
   (typeof qaList!=='undefined'?qaList:[]).forEach(d=>{ const k=supKey(d.supplier); const S=by[k]=by[k]||{key:k,name:(d.supplier||'—').trim(),files:[],insp:0,acc:0,res:0,rej:0,nok:0,dnok:0,def:{minor:0,major:0,blocking:0},late:0,delays:[],recv:0,recvOk:0,fixed:0,toFix:0,secs:{},gammes:new Set()};
-    S.files.push(d); S.gammes.add(d.gamme);
+    S.files.push(d); S.gammes.add(d.gamme); if(d.kind==='entree'||d.kind==='faisceau') return;   // comptés dans la note réception
     if(qaClosed(d)){ S.insp++; if(d.status==='accepted') S.acc++; else if(d.status==='reserves') S.res++; else S.rej++;
       const st=qaStats(d); S.nok+=st.nok; S.dnok+=st.dNok;
       (d.defects||[]).forEach(x=>S.def[x.sev||'major']++);
@@ -7907,13 +7914,16 @@ function supplierStats(){
     if(d.reception&&d.reception.validatedAt){ S.recv++; if(d.reception.status==='ok') S.recvOk++; const r=qaRecvStats(d); S.fixed+=r.fixed; S.toFix+=r.fixed+r.notFixed; } });
   // Stock : ruptures et articles sous le seuil par fournisseur
   (typeof stockList!=='undefined'?stockList:[]).forEach(a=>{ if(!a.fournisseur) return; const k=supKey(a.fournisseur); if(!by[k]) return; const s=stockStatus(a); by[k].stockRefs=(by[k].stockRefs||0)+1; if(s==='rupture') by[k].rupt=(by[k].rupt||0)+1; });
+  const RT={}; (typeof supplierRatings==='function'?supplierRatings():[]).forEach(r=>RT[r.key]=r);
   return Object.values(by).map(S=>{
     const defN=S.def.minor+S.def.major+S.def.blocking, per=S.insp?(S.nok+S.dnok+defN)/S.insp:null;
     const fpa=S.insp?S.acc/S.insp*100:null, rework=S.toFix?S.fixed/S.toFix*100:null, recvPct=S.recv?S.recvOk/S.recv*100:null;
     // Score /100 : 1er passage 35 %, densité de défauts 25 %, reprises 25 %, réception conforme 15 %
-    const parts=[[fpa,35],[per==null?null:Math.max(0,100-per*12.5),25],[rework,25],[recvPct,15]].filter(x=>x[0]!=null);
+    const rt=RT[S.key], recvNote=rt?rt.score:null;
+    // Score final /100 : note réception 40 %, 1er passage TÜV 25 %, défauts par inspection 15 %, reprises 15 %, réception conforme 5 % (les critères sans donnée sont ignorés)
+    const parts=[[recvNote,40],[fpa,25],[per==null?null:Math.max(0,100-per*12.5),15],[rework,15],[recvPct,5]].filter(x=>x[0]!=null);
     const w=parts.reduce((a,x)=>a+x[1],0), score=w?Math.round(parts.reduce((a,x)=>a+x[0]*x[1],0)/w):null;
-    return {...S,defN,per,fpa,rework,recvPct,score,avgDelay:S.delays.length?S.delays.reduce((a,b)=>a+b,0)/S.delays.length:null};
+    return {...S,recvNote,recvN:rt?rt.n:0,defN,per,fpa,rework,recvPct,score,avgDelay:S.delays.length?S.delays.reduce((a,b)=>a+b,0)/S.delays.length:null};
   }).sort((a,b)=>(b.score??-1)-(a.score??-1)||b.insp-a.insp);
 }
 function renderSupplierPane(){
@@ -7928,11 +7938,12 @@ function renderSupplierPane(){
     <div class="db-tile" style="border-top-color:#2b8fd6"><span>✅ Acceptés 1er passage</span><b style="color:${col(all.insp?all.acc/all.insp*100:null)}">${pc(all.insp?all.acc/all.insp*100:null)}</b><small>tous fournisseurs</small></div>
     <div class="db-tile" style="border-top-color:#2aa99e"><span>🔁 Défauts repris</span><b style="color:${col(all.toFix?all.fixed/all.toFix*100:null)}">${pc(all.toFix?all.fixed/all.toFix*100:null)}</b><small>${all.fixed}/${all.toFix} vérifiés à réception</small></div>
     <div class="db-tile" style="border-top-color:${all.late?'#ff3b30':'var(--green)'}"><span>⚠ Contrôles en retard</span><b style="color:${all.late?'#ff8a82':'var(--green)'}">${all.late}</b><small>date d’inspection dépassée</small></div></div>`;
-  h+=`<div class="db-card"><h3>🏆 Classement des fournisseurs <small>score sur 100 : 1er passage 35 % · défauts par inspection 25 % · reprises 25 % · réception conforme 15 %</small></h3>
-    <div style="overflow-x:auto"><table class="stk-table sup-tbl"><thead><tr><th>#</th><th>Fournisseur</th><th class="num">Score</th><th class="num">Inspections</th><th class="num">1er passage</th><th class="num">Défauts / insp.</th><th>Gravité des défauts 3D</th><th class="num">Reprises</th><th class="num">Réception conforme</th><th class="num">Retards</th></tr></thead><tbody>
+  h+=`<div class="db-card"><h3>🏆 Classement des fournisseurs <small>score final sur 100 : note réception 40 % · 1er passage TÜV 25 % · défauts par inspection 15 % · reprises 15 % · réception conforme 5 %</small></h3>
+    <div style="overflow-x:auto"><table class="stk-table sup-tbl"><thead><tr><th>#</th><th>Fournisseur</th><th class="num">Score final</th><th class="num">Note réception</th><th class="num">Inspections TÜV</th><th class="num">1er passage</th><th class="num">Défauts / insp.</th><th>Gravité des défauts 3D</th><th class="num">Reprises</th><th class="num">Réception conforme</th><th class="num">Retards</th></tr></thead><tbody>
     ${L.map((s,i)=>`<tr><td>${s.score==null?'':['🥇','🥈','🥉'][i]||i+1}</td><td><b>${_esc(s.name)}</b><small style="display:block;color:var(--text3)">${[...s.gammes].map(g=>(MODELS[g]||{}).name||g).join(', ')}</small></td>
       <td class="num"><span class="sup-score" style="--v:${s.score||0};--c:${col(s.score)}">${s.score==null?'—':s.score}</span></td>
-      <td class="num">${s.insp}${s.files.length>s.insp?`<small style="color:var(--text3)"> +${s.files.length-s.insp}</small>`:''}</td>
+      <td class="num">${s.recvNote==null?'<span style="color:var(--text3)">—</span>':(()=>{ const G=rateGrade(s.recvNote); return `<b style="color:${G.c}">${G.g} · ${Math.round(s.recvNote)}</b><small style="display:block;color:var(--text3)">${s.recvN} contrôle(s)</small>`; })()}</td>
+      <td class="num">${s.insp}${s.files.filter(f=>f.kind!=='entree').length>s.insp?`<small style="color:var(--text3)"> +${s.files.filter(f=>f.kind!=='entree').length-s.insp}</small>`:''}</td>
       <td class="num" style="color:${col(s.fpa)}">${pc(s.fpa)}<small style="display:block;color:var(--text3)">${s.acc}✓ ${s.res}~ ${s.rej}✗</small></td>
       <td class="num" style="color:${s.per==null?'var(--text3)':s.per<=1?'#2ee07a':s.per<=3?'#ffd27a':'#ff8a82'}">${s.per==null?'—':(Math.round(s.per*10)/10)}<small style="display:block;color:var(--text3)">${s.nok} pts · ${s.dnok} cotes · ${s.defN} 3D</small></td>
       <td>${s.defN?`<span class="sup-sev">${s.def.blocking?`<i style="flex:${s.def.blocking};background:#ff3b30" title="Bloquants">${s.def.blocking}</i>`:''}${s.def.major?`<i style="flex:${s.def.major};background:#ff8a3d" title="Majeurs">${s.def.major}</i>`:''}${s.def.minor?`<i style="flex:${s.def.minor};background:#f2c230" title="Mineurs">${s.def.minor}</i>`:''}</span>`:'<small style="color:var(--text3)">aucun</small>'}</td>
@@ -8043,7 +8054,8 @@ const qaCur=()=>qaList.find(d=>d.id===qaOpenId);
 async function qaSave(d){ d.updatedAt=new Date().toISOString(); const i=qaList.findIndex(x=>x.id===d.id); if(i>=0) qaList[i]=d; else qaList.push(d); try{ await window._fsSetDoc(window._fsDoc(window._db,'qaDossiers',d.id),d); }catch(e){ alert('Enregistrement impossible : '+(e.message||e)); } }
 function showQualite(){ exitTv&&exitTv(); showScreen('scQualite'); qaStart(); if(isInspector()) qaLang='en'; renderQualite(); }
 function qaStats(d){ const pg=window._qaTolG; window._qaTolG=d.gamme; try{ return _qaStats(d); } finally{ window._qaTolG=pg; } }
-function _qaStats(d){ const T=qaTpl(d), items=d.kind==='entree'?[]:T.sections.flatMap(s=>s.items), r=d.results||{}; const dims=window.QA_ASSETS?(qaPlan(d).dims||[]):[];
+function _qaStats(d){ if(d.kind==='faisceau'){ const H=hmStats(d); return {items:0,done:0,nok:0,dims:H.n,dDone:H.done,req:H.n,reqDone:H.done,dNok:H.nok,photos:qaPhotos.filter(p=>p.dossierId===d.id).length,def:H.lnok}; }
+  const T=qaTpl(d), items=d.kind==='entree'?[]:T.sections.flatMap(s=>s.items), r=d.results||{}; const dims=window.QA_ASSETS?(qaPlan(d).dims||[]):[];
   const done=items.filter(i=>r[i.id]&&r[i.id].st).length, nok=items.filter(i=>r[i.id]&&r[i.id].st==='nok').length;
   const dm=d.dims||{}, req=dims.filter(x=>x.req), dDone=dims.filter(x=>dm[x.id]&&dm[x.id].v!==''&&dm[x.id].v!=null), dNok=dDone.filter(x=>Math.abs(+dm[x.id].v-x.nom)>tolA(x.nom));
   return {items:items.length,done,nok,dims:dims.length,dDone:dDone.length,req:req.length,reqDone:req.filter(x=>dm[x.id]&&dm[x.id].v!=null&&dm[x.id].v!=='').length,dNok:dNok.length,photos:qaPhotos.filter(p=>p.dossierId===d.id).length,def:(d.defects||[]).filter(x=>x.status!=='closed').length}; }
@@ -8055,11 +8067,11 @@ function renderQualite(){
   document.getElementById('qaLangBtn').textContent=qaLang==='en'?'🇫🇷 FR':'🇬🇧 EN';
   if(qaOpenId&&qaCur()) return renderQaDossier(el);
   qaOpenId=null;
-  const L=qaList.filter(d=>!(insp&&d.kind==='entree')).slice().sort((a,b)=>(['accepted','reserves','rejected'].includes(a.status)?1:0)-(['accepted','reserves','rejected'].includes(b.status)?1:0)||String(a.inspectionDate||'9').localeCompare(String(b.inspectionDate||'9'))||String(b.createdAt).localeCompare(String(a.createdAt)));
+  const L=qaList.filter(d=>!(insp&&(d.kind==='entree'||d.kind==='faisceau'))).slice().sort((a,b)=>(['accepted','reserves','rejected'].includes(a.status)?1:0)-(['accepted','reserves','rejected'].includes(b.status)?1:0)||String(a.inspectionDate||'9').localeCompare(String(b.inspectionDate||'9'))||String(b.createdAt).localeCompare(String(a.createdAt)));
   const GR=qaGroups(L,insp);
   el.innerHTML=`<div class="qa-top"><div><div class="project-title" style="font-size:26px">${L_('Supplier quality – Acceptance','Qualité fournisseur – Réception')}</div><div style="font-size:12px;color:var(--text3)">${L_('Frame & piping inspections at suppliers (TÜV NORD)','Contrôles châssis et tuyauterie chez les fournisseurs (TÜV NORD)')}</div></div>
     ${insp?'':`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" onclick="qaOpenCfg()">⚙️ ${L_('Settings by range','Paramètres par gamme')}</button><button class="btn btn-outline btn-sm" onclick="qaShareLink()">🔗 ${L_('Inspector link & QR','Lien & QR contrôleur')}</button><button class="btn btn-primary btn-sm" onclick="qaNew()">＋ ${L_('New inspection file','Nouveau dossier')}</button></div>`}</div>
-    ${L.length?GR.map(([G,title,col,gk])=>`<div class="qa-gh" style="color:${col}">${title} <span>${G.length}</span></div><div class="qa-list">${G.map(d=>{ const s=qaStats(d); return `<div class="qa-card ${gk==='late'?'late':''}" role="button" tabindex="0" onclick="qaOpen('${d.id}')"><div class="qa-c1"><b>${_esc(d.pj||'—')}</b><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${d.kind==='entree'?'<span class="qa-st qa-kind">Entrée</span>':''}${qaStLbl(d.status)}${insp||d.kind==='entree'?'':qaRecvChip(d)}</span></div>
+    ${L.length?GR.map(([G,title,col,gk])=>`<div class="qa-gh" style="color:${col}">${title} <span>${G.length}</span></div><div class="qa-list">${G.map(d=>{ const s=qaStats(d); return `<div class="qa-card ${gk==='late'?'late':''}" role="button" tabindex="0" onclick="qaOpen('${d.id}')"><div class="qa-c1"><b>${_esc(d.pj||'—')}</b><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${d.kind==='entree'?'<span class="qa-st qa-kind">Entrée</span>':d.kind==='faisceau'?'<span class="qa-st qa-kind">Faisceaux</span>':''}${qaStLbl(d.status)}${insp||d.kind==='entree'||d.kind==='faisceau'?'':qaRecvChip(d)}</span></div>
       <div class="qa-c2">${_esc((MODELS[d.gamme]||{}).name||d.gamme)} · ${_esc(d.supplier||'')}${d.supplierSn?' · S/N '+_esc(d.supplierSn):''}</div>
       <div class="qa-c3"><span>☑ ${s.done}/${s.items}</span><span>📐 ${s.dDone}/${s.dims||'—'}</span>${s.nok+s.dNok+s.def?`<span style="color:#ff8a82">✗ ${s.nok+s.dNok+s.def} NOK</span>`:''}</div><div class="qa-c4"><span class="${gk}">📅 ${d.inspectionDate?new Date(qaDayKey(d.inspectionDate)+'T12:00').toLocaleDateString(qaLang==='en'?'en-GB':'fr-FR',{weekday:'short',day:'numeric',month:'short'})+(d.inspectionTime?' · '+d.inspectionTime:'')+' · '+qaRel(d):L_('not scheduled','non planifié')}</span>${insp||qaClosed(d)?'':`<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();qaPlanOpen('${d.id}')">${L_('Schedule','Planifier')}</button>`}</div></div>`; }).join('')}</div>`).join('')
       :`<div class="db-card"><p class="db-ok" style="color:var(--text2)">${L_('No inspection file yet.','Aucun dossier pour le moment.')}</p></div>`}`;
@@ -8067,7 +8079,7 @@ function renderQualite(){
 function qaNew(){
   const ov=document.createElement('div'); ov.className='req-overlay'; ov.id='qaNewOv';
   ov.innerHTML=`<div class="req-box" onclick="event.stopPropagation()"><h3>＋ ${L_('New inspection file','Nouveau dossier de réception')}</h3>
-    ${isInspector()?'':`<label>Type de contrôle</label><select id="qnK" onchange="document.getElementById('qnInsL').textContent=this.value==='entree'?'Contrôleur entrée / RPI':'Inspecteur (TÜV NORD)'"><option value="tuv">Contrôle fournisseur (TÜV NORD) – checklist + cotes</option><option value="entree">Contrôle en entrée (ENOGIA) – défauts au plan, une signature</option></select>`}
+    ${isInspector()?'':`<label>Type de contrôle</label><select id="qnK" onchange="document.getElementById('qnInsL').textContent=this.value==='tuv'?'Inspecteur (TÜV NORD)':'Contrôleur entrée / RPI'"><option value="tuv">Contrôle fournisseur (TÜV NORD) – checklist + cotes</option><option value="entree">Contrôle en entrée (ENOGIA) – défauts au plan, une signature</option><option value="faisceau">Faisceaux de câbles (réception) – mesures ± 0,5 cm et étiquettes</option></select>`}
     <label>N° PJ</label><input id="qnPj" placeholder="PJ450" autocomplete="off">
     <label>${L_('Range','Gamme')}</label><select id="qnG">${Object.keys(QA_TEMPLATES).map(k=>`<option value="${k}">${_esc(MODELS[k].name)}</option>`).join('')}</select>
     <label>${L_('Supplier','Fournisseur')}</label><input id="qnSup" placeholder="${L_('Polish frame & piping supplier','Fournisseur châssis/tuyauterie (Pologne)')}" autocomplete="off">
@@ -8079,14 +8091,16 @@ function qaNew(){
   ov.addEventListener('click',()=>ov.remove()); document.body.appendChild(ov);
 }
 function qaCreate(){ const v=id=>(document.getElementById(id).value||'').trim(); const pj=v('qnPj').toUpperCase().replace(/\s+/g,''); if(!pj){ document.getElementById('qnErr').textContent=L_('PJ number required.','N° PJ obligatoire.'); return; }
-  const kind=(document.getElementById('qnK')||{}).value==='entree'?'entree':'tuv';
+  const kind=['entree','faisceau'].includes((document.getElementById('qnK')||{}).value)?document.getElementById('qnK').value:'tuv';
+  if(kind==='faisceau'&&!QA_HARNESS[v('qnG')]){ document.getElementById('qnErr').textContent='Les faisceaux existent pour les gammes ENO 180 LTV3 et ENO 180 MTV3.'; return; }
   const d={id:'qa'+Date.now().toString(36),kind,pj,gamme:v('qnG'),supplier:v('qnSup'),supplierSn:v('qnSn'),inspectionDate:v('qnDate'),inspector:v('qnIns'),planRev:qaPlan({gamme:v('qnG')}).rev,status:'draft',results:{},dims:{},createdAt:new Date().toISOString(),createdBy:(window._currentUser&&window._currentUser.email)||''};
   qaSave(d); document.getElementById('qaNewOv').remove(); qaOpen(d.id); }
-function qaOpen(id){ qaOpenId=id; qaTab=((qaList.find(x=>x.id===id)||{}).kind==='entree')?'dims':'check'; if(qa3d&&qa3d.r.domElement.parentNode) qa3d.r.domElement.remove(); qaWatchPhotos(id); qaLoadAssets().then(()=>renderQualite()).catch(e=>{ toast('⚠ '+e.message); }); renderQualite(); }
+function qaOpen(id){ qaOpenId=id; qaTab=({entree:'dims',faisceau:'F1'})[(qaList.find(x=>x.id===id)||{}).kind]||'check'; if(qa3d&&qa3d.r.domElement.parentNode) qa3d.r.domElement.remove(); qaWatchPhotos(id); qaLoadAssets().then(()=>renderQualite()).catch(e=>{ toast('⚠ '+e.message); }); renderQualite(); }
 function qaBack(){ qaOpenId=null; qaWatchPhotos(null); renderQualite(); }
 const qaLocked=d=>['accepted','reserves','rejected'].includes(d.status)&&!(typeof isTimeAdmin==='function'&&isTimeAdmin());
 // ---------- dossier ----------
 function renderQaDossier(el){
+  if((qaCur()||{}).kind==='faisceau') return qaRenderHarnessDossier(el,qaCur());
   qaEnsurePlan(qaCur()); if(typeof rateLoad==='function') rateLoad();
   const d=qaCur(), T=qaTpl(d), s=qaStats(d), lock=qaLocked(d);
   const sy=window.scrollY;
@@ -8200,6 +8214,13 @@ function qaRenderClose(d,T,s,lock){
   const noComment=T.sections.flatMap(x=>x.items).filter(i=>(d.results||{})[i.id]&&d.results[i.id].st==='nok'&&!(d.results[i.id].c||'').trim()).map(i=>i.id);
   if(d.signedAt) return `<div class="db-card"><h3>✍ ${L_('Signed','Signé')}</h3><p>${qaStLbl(d.status)} — ${d.signRole?_esc(d.signRole)+' : ':''}${_esc(d.signName||'')} · ${new Date(d.signedAt).toLocaleString()}</p>${d.signature?`<img src="${d.signature}" class="qa-sig-img" alt="">`:''}${d.verdictNote?`<p class="caisse-note">${_esc(d.verdictNote)}</p>`:''}
     ${typeof isTimeAdmin==='function'&&isTimeAdmin()?`<button class="btn btn-outline btn-sm" onclick="qaReopen()">🔓 ${L_('Reopen','Rouvrir le dossier')}</button>`:''}</div>`;
+  if(d.kind==='faisceau'){ const H=hmStats(d), me=(window._currentUser&&(window._currentUser.displayName||window._currentUser.email))||'', Pn=inspPenalty(d), Gn=rateGrade(Pn.score);
+    return `<div class="db-card"><h3>Bilan de la réception des faisceaux</h3><div class="db-tiles"><div class="db-tile" style="border-top-color:${H.nok?'#ff3b30':'var(--green)'}"><span>📏 Mesures</span><b>${H.done}/${H.n}</b><small>${H.nok} hors tolérance (± ${String(HM_TOL).replace('.',',')} cm)</small></div><div class="db-tile" style="border-top-color:${H.lnok?'#ff3b30':'var(--green)'}"><span>🏷 Étiquettes</span><b>${H.lok}/${H.ln}</b><small>${H.lnok} absente(s) · ${H.ln-H.lok-H.lnok} non vérifiée(s)</small></div><div class="db-tile" style="border-top-color:${Gn.c}"><span>🏅 Note du contrôle</span><b style="color:${Gn.c}">${Pn.score}/100</b><small>${Pn.lines.map(l=>l.label.toLowerCase()+' −'+l.pts).join(' · ')||'aucune pénalité'}</small></div></div>
+    ${d.signedAt?`<p>${qaStLbl(d.status)} — ${_esc(d.signRole||'')} : ${_esc(d.signName||'')} · ${new Date(d.signedAt).toLocaleString('fr-FR')}</p>${d.signature?`<img src="${d.signature}" class="qa-sig-img" alt="">`:''}${typeof isTimeAdmin==='function'&&isTimeAdmin()?`<button class="btn btn-outline btn-sm" onclick="qaReopen()">🔓 Rouvrir</button>`:''}`:lock?'':`<label>Verdict</label><div class="qa-seg big">${['accepted','reserves','rejected'].map(k=>`<button class="${window._qaVerdict===k?'on '+k:''}" onclick="window._qaVerdict='${k}';renderQualite()">${QA_ST[k][1]}</button>`).join('')}</div>
+    <label>Réserves / actions demandées au fournisseur</label><textarea id="qaVN" class="qa-com">${_esc(d.verdictNote||'')}</textarea>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div><label>Signataire</label><select id="qaSR"><option value="RPI">RPI</option><option value="Contrôleur entrée">Contrôleur entrée</option></select></div><div><label>Nom</label><input id="qaSN" value="${_esc(d.inspector||me)}" autocomplete="off"></div></div>
+    <label>Signature</label><canvas id="qaSig" class="qa-sig" width="600" height="180"></canvas><button class="btn btn-outline btn-sm" onclick="qaSigClear()">Effacer</button><div class="req-err" id="qaCloseErr"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:10px" onclick="qaSign()">✍ Signer et clôturer la réception</button>`}</div>`; }
   if(d.kind==='entree'){ const df=d.defects||[], nOpen=df.filter(x=>x.status!=='closed').length, me=(window._currentUser&&(window._currentUser.displayName||window._currentUser.email))||'';
     return `<div class="db-card"><h3>Bilan du contrôle en entrée</h3>
     <div class="db-tiles"><div class="db-tile" style="border-top-color:${df.length?'#ff3b30':'var(--green)'}"><span>📍 Défauts relevés</span><b style="color:${df.length?'#ff8a82':'var(--green)'}">${df.length}</b><small>${nOpen} ouvert(s) · ${df.filter(x=>x.kind==='plan').length} sur plan · ${df.filter(x=>x.pos).length} en 3D</small></div>
@@ -8236,6 +8257,7 @@ function qaSign(){ const d=qaCur(); const v=window._qaVerdict, nm=(document.getE
 function qaReopen(){ const d=qaCur(); if(!confirm('Rouvrir ce dossier signé ?')) return; d.status='progress'; d.signedAt=null; d.signature=null; qaSave(d); renderQualite(); }
 // ---------- rapport imprimable (PDF via l'impression du navigateur) ----------
 function qaReport(){
+  if((qaCur()||{}).kind==='faisceau') return hmReport();
   const d=qaCur(), T=qaTpl(d), s=qaStats(d), r=d.results||{}, dm=d.dims||{}, A=window.QA_ASSETS, dims=A?(qaPlan(d).dims||[]):[], ph=qaPhotos.filter(p=>p.dossierId===d.id);
   const stc=k=>k==='ok'?'#1a9c6b':k==='nok'?'#d93025':'#777';
   const w=window.open('','_blank'); if(!w){ alert('Autorisez les fenêtres pop-up.'); return; }
@@ -8447,6 +8469,98 @@ async function qaRecvValidate(){ const d=qaCur(), S=qaRecvStats(d), v=window._qa
   d.reception={...(d.reception||{}),status:v,note:document.getElementById('qaRecvNote').value,validatedAt:new Date().toISOString(),by:qaWho()}; window._qaRecvV=null; await qaSave(d); toast('🏭 Réception validée','ok'); renderQualite(); }
 async function qaRecvReopen(){ if(!confirm('Rouvrir la réception ?')) return; const d=qaCur(); d.reception={...(d.reception||{}),validatedAt:null}; await qaSave(d); renderQualite(); }
 const qaRecvChip=d=>{ const rc=d.reception||{}; if(rc.validatedAt){ const s=QA_RECV_ST[rc.status]; return `<span class="qa-st" style="background:${s[2]}22;color:${s[2]};border-color:${s[2]}66">🏭 ${s[1]}</span>`; } if(qaClosed(d)) return `<span class="qa-st" style="background:#7fe3d822;color:#7fe3d8;border-color:#7fe3d866">🏭 À réceptionner</span>`; return ''; };
+
+// ===================== QUALITÉ FOURNISSEUR : FAISCEAUX DE CÂBLES (180 LTV3 / 180 MTV3) =====================
+// Chaque mesure : longueur nominale en cm, tolérance ± 0,5 cm. Chaque étiquette : présente / absente.
+// d = [repère, libellé, nominal cm, x %, y %] ; l = [repère, libellé, x %, y %]
+const HM_TOL=0.5;
+const QA_HARNESS={
+ eno180mtv3:{
+  F1:{img:'mt_F1',title:'Faisceau F1 – 180 MT',d:[['T1','ARM → J1',250,18.4,79],['T2','J1 → J2',30,34.3,79.7],['T3','J2 → J3',40,46.9,79.8],['T4','J3 → J4',120,59.6,79.7],['T5','J4 → J5',70,75,79.4],['T6','J5 → TT03B',100,90.4,79.3],
+     ['B1','FCV01A',180,26.8,12.7],['B2','P000',25,35.7,14.1],['B3','TT01',10,45.1,67],['B4','FCV11A',200,48.8,17.7],['B5','FCV11S',200,53.4,17.7],['B6','TT22',250,59.2,15.5],['B7','TT12',20,67.4,19.8],['B8','TT21',20,72.4,19.2],['B9','FCV12A',100,80.7,19.8],['B10','FCV12S',100,84.6,19.3],['B11','TT11',15,90.2,19.9]],
+     l:[['ARM','ARM',10.1,54.3],['FCV01A','FCV01A',28.9,31.8],['P000','P000',33.7,34.3],['TT01','TT01',41.9,66],['FCV11A','FCV11A',49.9,35.6],['FCV11S','FCV11S',52.8,35.6],['TT22','TT22',57.3,34.8],['TT12','TT12',68.2,40],['TT21','TT21',71.5,39.4],['FCV12A','FCV12A',81.6,38],['FCV12S','FCV12S',84.5,37.7],['TT11','TT11',87.9,38.4],['TT03B','TT03B',92.7,59.8]]},
+  F2:{img:'mt_F2',title:'Faisceau F2 – 180 MT',d:[['T1','ARM → J1',420,25.5,17.6],['T2','J1 → J2',50,58.6,17.6],['B1','TT05',25,84.4,12.4],['B2','TT06',30,85.3,23.2],['B3','PT05',150,88.7,34.4],['B4','TT30',120,32.9,44.4],['B5','FS30A',150,31.4,57.2],['B6','TT51B',190,32.4,72.1],['B7','TT51A',110,57.7,43.1],['B8','TT31',160,59.4,57.3],['B9','FS30B',200,61,71.3]],
+     l:[['ARM','ARM',14.8,27.4],['TT30','TT30',33.6,49.3],['FS30A','FS30A',33.3,62.1],['TT51B','TT51B',34.8,76.5],['TT51A','TT51A',56.2,48],['TT31','TT31',57.7,61.8],['FS30B','FS30B',57.9,75.2],['TT05','TT05',84.3,16.8],['TT06','TT06',84.8,27.3],['PT05','PT05',86.1,37.7]]},
+  F3:{img:'mt_F3',title:'Faisceau F3 – 180 MT',d:[['T1','ARM → J1',270,23.6,69.4],['T2','J1 → J2',100,52.7,69.4],['B1','PT40',15,45.2,18.3],['B2','PT04',60,83,18.9],['B3','TT03A',40,85.7,34.3],['B4','PT03',40,86.7,50.7],['B5','TT04',40,85,68.1]],
+     l:[['ARM','ARM',12.9,49.4],['PT40','PT40',46.2,25.2],['PT04','PT04',84.1,24.7],['TT03A','TT03A',85.8,40.4],['PT03','PT03',86,56.7],['TT04','TT04',83.8,73.8]]}},
+ eno180ltv3:{
+  F1:{img:'lt_F1',title:'Faisceau F1 – 180 LT',d:[['T1','ARM → J1',305,11.4,78.6],['T2','J1 → J2',30,26.3,78.5],['T3','J2 → J3',65,39.5,78.6],['T4','J3 → J4',40,56.3,78.6],['T5','J4 → J5',50,74.4,78.6],
+     ['B1','TT04',70,24.6,39.6],['B2','PT04',106,38.3,26.2],['B3','PT03',91,38.8,34.9],['B4','TT03A',18,38.1,45.3],['B5','FS30A',90,51,32.9],['B6','TT51A',118,51.7,43.8],['B7','TT03B',12,72.8,70.4],['B8','TT51B',59,92.2,37.6],['B9','TT31',28,92.7,46.4],['B10','TT30',11,90.5,60.9],['B11','FS30B',40,90.1,71.4]],
+     l:[['ARM','ARM',17.4,54.7],...['TT04','PT04','PT03','TT03A','FS30A','TT51A','TT03B','TT51B','TT31','TT30','FS30B'].map((n,i)=>[n+'-a',n+' (côté armoire)',5.7,[17.1,22.4,27.6,32.9,38,43.1,48.2,53.5,58.6,63.8,69.1][i]]),
+       ['TT04-s','TT04 (sortie)',23.6,35.8],['PT04-s','PT04 (sortie)',38,22.5],['PT03-s','PT03 (sortie)',38.5,31.2],['TT03A-s','TT03A (sortie)',38.1,41.3],['FS30A-s','FS30A (sortie)',50.7,29.1],['TT51A-s','TT51A (sortie)',51.5,39.8],['TT03B-s','TT03B (sortie)',72.8,66.4],['TT51B-s','TT51B (sortie)',91.8,33.8],['TT31-s','TT31 (sortie)',92.4,42.7],['TT30-s','TT30 (sortie)',90.5,56.9],['FS30B-s','FS30B (sortie)',90.1,67.4]]},
+  F2:{img:'lt_F2',title:'Faisceau F2 – 180 LT',d:[['T1','ARM → J1',440,27.1,77.6],['T2','J1 → J2',65,59.6,41.9],['B1','FCV11 Signal',85,55.6,12.6],['B2','FCV11 Alim.',85,55.6,23.9],['B3','TT12',30,93.7,7.7],['B4','FCV12 Signal',140,94.2,18.9],['B5','FCV12 Alim.',140,94.2,29.3],['B6','TT11',100,97.1,45.7],['B7','TT21',160,97.4,71.1],['B8','TT22',260,97.8,87.7]],
+     l:[['ARM','ARM',16.5,48.2],...['FCV11 Signal','FCV11 Alim.','TT12','FCV12 Signal','FCV12 Alim.','TT11','TT21','TT22'].map((n,i)=>[n.replace(/\W/g,'')+'-a',n+' (côté armoire)',7.1,[35.8,40.6,45,49.6,54.4,59,63.7,68.4][i]]),
+       ['FCV11Signal-s','FCV11 Signal (sortie)',47,16.3],['FCV11Alim-s','FCV11 Alim. (sortie)',47.3,26.2],['TT12-s','TT12 (sortie)',79.7,13.7],['FCV12Signal-s','FCV12 Signal (sortie)',83.9,20.7],['FCV12Alim-s','FCV12 Alim. (sortie)',84.3,30.7],['TT11-s','TT11 (sortie)',81.5,45.4],['TT21-s','TT21 (sortie)',82.9,64],['TT22-s','TT22 (sortie)',83.5,78.3]]},
+  F3:{img:'lt_F3',title:'Faisceau F3 – 180 LT',d:[['T1','ARM → J1',370,26.5,37],['T2','J1 → J2',100,57.2,71.3],['B1','FCV01',40,50,34.5],['B2','PO40',70,84.3,25.7],['B3','TT01',105,84.5,30.5],['B4','PT40',90,85.9,72]],
+     l:[['ARM','ARM',17.2,57.6],['FCV01-a','FCV01 (côté armoire)',5.8,47.1],['PO40-a','PO40 (côté armoire)',5.8,54.6],['TT01-a','TT01 (côté armoire)',5.8,61.9],['PT40-a','PT40 (côté armoire)',5.8,69.1],['FCV01-s','FCV01 (sortie)',57.9,27],['PO40-s','PO40 (sortie)',87.3,37.2],['TT01-s','TT01 (sortie)',87.6,43.6],['PT40-s','PT40 (sortie)',94.7,81.9]]}}};
+const hmDef=d=>QA_HARNESS[d.gamme]||null;
+function qaLoadHarness(){ if(window.QA_HARNESS_IMG) return Promise.resolve(); if(window._hmP) return window._hmP; window._hmP=loadScriptOnce('qualite-faisceaux.js?v=1').then(()=>renderQualite()).catch(()=>{ window._hmP=null; toast('⚠ qualite-faisceaux.js introuvable'); }); return window._hmP; }
+function hmStats(d){ const H=hmDef(d)||{}, R=d.hm||{}; let n=0,done=0,nok=0,ln=0,lok=0,lnok=0;
+  Object.entries(H).forEach(([f,F])=>{ const r=R[f]||{}; F.d.forEach(x=>{ n++; const m=(r.dims||{})[x[0]]; if(m&&m.v!=null&&m.v!==''){ done++; if(Math.abs(+m.v-x[2])>HM_TOL) nok++; } }); F.l.forEach(x=>{ ln++; const s=((r.labels||{})[x[0]]||{}).st; if(s==='ok') lok++; else if(s==='nok') lnok++; }); });
+  return {n,done,nok,ln,lok,lnok}; }
+function qaRenderHarnessDossier(el,d){
+  qaLoadHarness(); if(typeof rateLoad==='function') rateLoad();
+  const H=hmDef(d), lock=qaLocked(d), S=hmStats(d), sy=window.scrollY;
+  if(!H){ el.innerHTML=`<div class="db-card"><p>Aucune gamme de contrôle faisceau pour ${_esc((MODELS[d.gamme]||{}).name||d.gamme)}.</p><button class="btn btn-outline btn-sm" onclick="qaBack()">← Dossiers</button></div>`; return; }
+  const P=inspPenalty(d), G=rateGrade(P.score);
+  let h=`<div class="qa-dh"><button class="btn btn-outline btn-sm" onclick="qaBack()">← Dossiers</button>
+    <div class="qa-dt"><b>${_esc(d.pj||d.lot||'')}</b> <span class="qa-st qa-kind">Faisceaux</span> <span class="qa-st" style="background:${G.c}22;color:${G.c};border-color:${G.c}66">Note ${P.score}/100</span> ${qaStLbl(d.status)}<small>${_esc((MODELS[d.gamme]||{}).name||'')} · ${_esc(d.supplier||'—')}${d.supplierSn?' · Lot / S/N '+_esc(d.supplierSn):''} · tolérance ± ${String(HM_TOL).replace('.',',')} cm</small></div>
+    <button class="btn btn-outline btn-sm" onclick="qaPlanOpen('${d.id}')">📅 ${d.inspectionDate?new Date(qaDayKey(d.inspectionDate)+'T12:00').toLocaleDateString('fr-FR'):'Planifier'}</button><button class="btn btn-outline btn-sm" onclick="qaReport()">📄 Rapport</button></div>
+    <div class="qa-prog"><div><span>📏 Mesures</span><i><s style="width:${S.n?S.done/S.n*100:0}%"></s></i><b>${S.done}/${S.n}</b></div><div><span>🏷 Étiquettes vérifiées</span><i><s style="width:${S.ln?(S.lok+S.lnok)/S.ln*100:0}%"></s></i><b>${S.lok+S.lnok}/${S.ln}</b></div><div><span>✗ Hors tolérance</span><b style="color:${S.nok?'#ff8a82':'#7fe3d8'}">${S.nok}</b></div><div><span>🏷 Absentes</span><b style="color:${S.lnok?'#ff8a82':'#7fe3d8'}">${S.lnok}</b></div></div>
+    <div class="db-tabs" style="position:static">${Object.keys(H).map(f=>{ const F=H[f], r=(d.hm||{})[f]||{}, bad=F.d.filter(x=>{ const m=(r.dims||{})[x[0]]; return m&&m.v!=null&&m.v!==''&&Math.abs(+m.v-x[2])>HM_TOL; }).length+F.l.filter(x=>((r.labels||{})[x[0]]||{}).st==='nok').length;
+      return `<button class="${qaTab===f?'on':''}" onclick="qaTab='${f}';renderQualite()">🔌 ${f}${bad?` <span class="db-n">${bad}</span>`:''}</button>`; }).join('')}<button class="${qaTab==='photos'?'on':''}" onclick="qaTab='photos';renderQualite()">📷 Photos</button><button class="${qaTab==='close'?'on':''}" onclick="qaTab='close';renderQualite()">✍ Clôture</button></div>`;
+  if(lock) h+=`<div class="qa-lock">🔒 Dossier signé et clôturé – lecture seule.</div>`;
+  if(H[qaTab]) h+=hmRenderOne(d,qaTab,H[qaTab],lock);
+  else if(qaTab==='photos') h+=qaRenderPhotos(d,qaTpl(d),lock);
+  else h+=qaRenderClose(d,qaTpl(d),qaStats(d),lock);
+  el.innerHTML=h; window.scrollTo(0,sy);
+}
+function hmRenderOne(d,f,F,lock){
+  const I=window.QA_HARNESS_IMG&&window.QA_HARNESS_IMG[F.img], r=(d.hm||{})[f]||{}, dm=r.dims||{}, lb=r.labels||{};
+  const st=x=>{ const m=dm[x[0]]; if(!m||m.v==null||m.v==='') return 'todo'; return Math.abs(+m.v-x[2])<=HM_TOL?'ok':'nok'; };
+  const ph=qaPhotos.filter(p=>p.itemId===f);
+  let h=`<div class="hm-wrap">${I?`<div class="hm-plan"><img src="${I.img}" alt="">
+      ${F.d.map(x=>`<button class="qa-bub hm ${st(x)}" style="left:${x[3]}%;top:${x[4]}%" title="${_esc(x[1])} · ${x[2]} cm" onclick="hmDim('${f}','${x[0]}')">${x[0]}</button>`).join('')}
+      ${F.l.map(x=>{ const s=(lb[x[0]]||{}).st||''; const side=/-a$/.test(x[0]); return `<button class="hm-tag ${s} ${side?'side':''}" style="left:${side?Math.max(1.4,x[2]-4.3):x[2]}%;top:${x[3]}%" title="Étiquette ${_esc(x[1])}" ${lock?'disabled':''} onclick="hmLabel('${f}','${x[0]}')">${s==='ok'?'✓':s==='nok'?'✗':'🏷'}</button>`; }).join('')}</div>`:'<div class="db-card"><p class="db-ok" style="color:var(--text2)">Chargement de la vue du faisceau…</p></div>'}
+    <p class="caisse-note">Touchez une puce bleue pour saisir la longueur mesurée (tolérance ± ${String(HM_TOL).replace('.',',')} cm). Touchez une étiquette 🏷 : ✓ présente, puis ✗ absente, puis non vérifiée.</p></div>
+    <div class="hm-cols"><div class="db-card"><h3>📏 Mesures <small>${F.title}</small></h3><table class="stk-table"><thead><tr><th>Puce</th><th>Tronçon / sortie</th><th class="num">Nominal</th><th class="num">Mesuré (cm)</th><th class="num">Δ</th></tr></thead><tbody>
+      ${F.d.map(x=>{ const m=dm[x[0]]||{}, s=st(x), dv=s==='todo'?null:(+m.v-x[2]); return `<tr class="qa-dr ${s}"><td><span class="qa-bub mini ${s}">${x[0]}</span></td><td>${_esc(x[1])}</td><td class="num">${x[2]} cm</td><td class="num"><input class="cam-in w" type="number" step="0.1" inputmode="decimal" value="${m.v??''}" ${lock?'disabled':''} onchange="hmSetDim('${f}','${x[0]}',this.value)"></td><td class="num" style="color:${s==='nok'?'#ff8a82':'#7fe3d8'}">${dv==null?'':(dv>0?'+':'')+(Math.round(dv*10)/10).toString().replace('.',',')}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="db-card"><h3>🏷 Étiquettes</h3>${F.l.map(x=>{ const s=(lb[x[0]]||{}).st||''; return `<div class="hm-lrow"><span>${_esc(x[1])}</span><div class="qa-seg">${[['ok','✓ Présente'],['nok','✗ Absente']].map(([k,t])=>`<button class="${s===k?'on '+k:''}" ${lock?'disabled':''} onclick="hmSetLabel('${f}','${x[0]}','${s===k?'':k}')">${t}</button>`).join('')}</div></div>`; }).join('')}
+      <div class="qa-row" style="margin-top:10px"><label class="btn btn-outline btn-sm qa-cam">📷 ${ph.length||''} Photo du faisceau<input type="file" accept="image/*" capture="environment" multiple style="display:none" ${lock?'disabled':''} onchange="qaAddPhotos('${f}',this)"></label>${ph.map(p=>`<img class="qa-mini" src="${p.data}" onclick="qaViewPhoto('${p.id}')">`).join('')}</div></div></div>`;
+  return h;
+}
+async function hmWrite(f,kind,key,val){ const d=qaCur(); if(!d||qaLocked(d)) return; const hm={...(d.hm||{})}, r={...(hm[f]||{})}, o={...(r[kind]||{})};
+  if(val==null||val===''){ delete o[key]; } else o[key]={...(kind==='dims'?{v:+String(val).replace(',','.')}:{st:val}),by:qaWho(),at:new Date().toISOString()};
+  r[kind]=o; hm[f]=r; d.hm=hm; if(d.status==='draft') d.status='progress'; await qaSave(d); renderQualite(); }
+const hmSetDim=(f,k,v)=>hmWrite(f,'dims',k,v===''?null:v), hmSetLabel=(f,k,s)=>hmWrite(f,'labels',k,s||null);
+function hmLabel(f,k){ const d=qaCur(), s=((((d.hm||{})[f]||{}).labels||{})[k]||{}).st||''; hmSetLabel(f,k,s===''?'ok':s==='ok'?'nok':''); }
+function hmDim(f,k){ const d=qaCur(), F=hmDef(d)[f], x=F.d.find(z=>z[0]===k), m=((((d.hm||{})[f]||{}).dims||{})[k])||{}, lock=qaLocked(d);
+  const ov=document.createElement('div'); ov.className='req-overlay'; ov.id='hmOv';
+  ov.innerHTML=`<div class="req-box" onclick="event.stopPropagation()"><h3><span class="qa-bub mini">${k}</span> ${_esc(x[1])}</h3><div class="req-sub">${_esc(F.title)}</div>
+    <div class="qa-nom"><div><small>Nominal</small><b>${x[2]} cm</b></div><div><small>Tolérance</small><b>± ${String(HM_TOL).replace('.',',')} cm</b></div><div><small>Plage acceptée</small><b>${String(x[2]-HM_TOL).replace('.',',')} … ${String(x[2]+HM_TOL).replace('.',',')}</b></div></div>
+    <label>Longueur mesurée (cm)</label><input id="hmV" type="number" step="0.1" inputmode="decimal" value="${m.v??''}" ${lock?'disabled':''} oninput="qaDimLive(${x[2]},${HM_TOL})" onkeydown="if(event.key==='Enter')hmDimSave('${f}','${k}',true)"><div id="qdRes" class="qa-res"></div>
+    <div class="req-actions"><button class="btn btn-outline" onclick="document.getElementById('hmOv').remove()">Fermer</button>${lock?'':`<button class="btn btn-primary" onclick="hmDimSave('${f}','${k}',true)">Enregistrer et suivante ›</button>`}</div></div>`;
+  ov.addEventListener('click',()=>ov.remove()); document.body.appendChild(ov);
+  const i=document.getElementById('hmV'); i.id='qdV'; qaDimLive(x[2],HM_TOL); setTimeout(()=>{ if(!lock) i.focus(); },80);
+}
+async function hmDimSave(f,k,next){ const v=(document.getElementById('qdV')||{}).value; document.getElementById('hmOv').remove(); await hmSetDim(f,k,v===''?null:v);
+  if(next){ const d=qaCur(), F=hmDef(d)[f], i=F.d.findIndex(z=>z[0]===k), nx=F.d.slice(i+1).find(z=>{ const m=((((d.hm||{})[f]||{}).dims||{})[z[0]]); return !m||m.v==null; }); if(nx) setTimeout(()=>hmDim(f,nx[0]),100); } }
+
+function hmReport(){
+  const d=qaCur(), H=hmDef(d)||{}, S=hmStats(d), P=inspPenalty(d), ph=qaPhotos.filter(p=>p.dossierId===d.id);
+  const w=window.open('','_blank'); if(!w){ alert('Autorisez les fenêtres pop-up.'); return; }
+  const c=s=>s==='ok'?'#1a9c6b':s==='nok'?'#d93025':'#777';
+  w.document.write(`<html><head><meta charset="utf-8"><title>Réception faisceaux ${_esc(d.pj||'')}</title><style>body{font-family:Arial,sans-serif;color:#111;margin:14mm;font-size:11px}h1{font-size:18px;color:#06303f;margin:0}h2{font-size:13px;color:#06303f;border-bottom:2px solid #06303f;padding-bottom:3px;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:6px}td,th{border:1px solid #bbb;padding:4px 5px;text-align:left}th{background:#e8f0f3}.st{font-weight:bold}.ph{display:flex;flex-wrap:wrap;gap:6px}.ph img{width:31%;border:1px solid #ccc}.box{border:1px solid #06303f;padding:6px 8px;margin-top:6px}</style></head><body>
+    <h1>RÉCEPTION FAISCEAUX DE CÂBLES – CONTRÔLE EN ENTRÉE</h1><div>${_esc((MODELS[d.gamme]||{}).name||'')} · ENOGIA · ${new Date().toLocaleDateString('fr-FR')}</div>
+    <table><tr><th>PJ / lot</th><td>${_esc(d.pj||'')}</td><th>Fournisseur</th><td>${_esc(d.supplier||'')}</td></tr><tr><th>N° lot / série fournisseur</th><td>${_esc(d.supplierSn||'')}</td><th>Statut</th><td class="st">${_esc(QA_ST[d.status||'draft'][1])}</td></tr></table>
+    <div class="box">Mesures : ${S.done}/${S.n} · hors tolérance (± ${String(HM_TOL).replace('.',',')} cm) : ${S.nok} · étiquettes présentes : ${S.lok}/${S.ln} · absentes : ${S.lnok} · note du contrôle : ${P.score}/100</div>
+    ${Object.entries(H).map(([f,F])=>{ const r=(d.hm||{})[f]||{}; return `<h2>${_esc(F.title)}</h2><table><tr><th>Puce</th><th>Tronçon / sortie</th><th>Nominal (cm)</th><th>Mesuré (cm)</th><th>Résultat</th></tr>${F.d.map(x=>{ const m=(r.dims||{})[x[0]], has=m&&m.v!=null&&m.v!=='', ok=has&&Math.abs(+m.v-x[2])<=HM_TOL; return `<tr><td>${x[0]}</td><td>${_esc(x[1])}</td><td>${x[2]}</td><td>${has?m.v:'—'}</td><td class="st" style="color:${has?(ok?'#1a9c6b':'#d93025'):'#777'}">${has?(ok?'OK':'NOK'):'—'}</td></tr>`; }).join('')}</table>
+      <table><tr><th>Étiquette</th><th>Présence</th></tr>${F.l.map(x=>{ const s=((r.labels||{})[x[0]]||{}).st; return `<tr><td>${_esc(x[1])}</td><td class="st" style="color:${c(s)}">${s==='ok'?'Présente':s==='nok'?'Absente':'Non vérifiée'}</td></tr>`; }).join('')}</table>`; }).join('')}
+    ${d.verdictNote?`<h2>Réserves / actions</h2><div class="box">${_esc(d.verdictNote)}</div>`:''}
+    <h2>Photos</h2><div class="ph">${ph.map(p=>`<img src="${p.data}">`).join('')||'—'}</div>
+    <h2>Signature</h2><table><tr><th>${_esc(d.signRole||'RPI / Contrôleur entrée')}</th><td>${_esc(d.signName||'')}<br>${d.signedAt?new Date(d.signedAt).toLocaleString('fr-FR'):''}${d.signature?`<br><img src="${d.signature}" style="height:60px">`:''}</td></tr></table>
+    <script>setTimeout(()=>print(),600)<\/script></body></html>`); w.document.close();
+}
 
 // ---------- Lien contrôleur (sans compte ENOGIA) : lien + QR code vers la partie Qualité seulement ----------
 const qaWho=()=>window._qaGuest?('TÜV · '+(localStorage.getItem('qaInspectorName')||'Inspector')):((window._currentUser&&window._currentUser.email)||'');
