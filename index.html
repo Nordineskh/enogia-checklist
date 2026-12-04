@@ -911,7 +911,7 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .pr-calc{margin:10px 0;font-size:13px;color:var(--text2)}.pr-calc .ok{color:#2ee07a;font-weight:700}.pr-calc .nok{color:#ff8a82;font-weight:700}.pr-calc .btn{padding:3px 8px !important;min-height:0 !important}
 .yr-banner{background:#0086c21f;border:1px solid #0086c266;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#9fdcff}
 .yr-tot td{border-top:2px solid var(--border);font-weight:700}.yr-avg td{color:#9fdcff;font-weight:600}
-.pp-orcs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.pp-orcs button{background:#00364a;border:2px solid var(--border);border-radius:12px;padding:10px;color:var(--text);cursor:pointer;font-family:var(--font);text-align:center}.pp-orcs button b{display:block;font-size:17px}.pp-orcs button small{font-size:11px;color:var(--text3)}.pp-orcs button.on{border-color:var(--accent2);background:#0086c22a}
+.pp-orcs{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:8px}.pp-orcs button.off{opacity:.45}.pp-t{font-size:11px;font-weight:800;border-radius:5px;padding:1px 6px;vertical-align:2px}.pp-t.LT{background:#f2c23033;color:#ffd27a}.pp-t.MT{background:#ff8a3d33;color:#ffb37a}.pp-orcs button{background:#00364a;border:2px solid var(--border);border-radius:12px;padding:10px;color:var(--text);cursor:pointer;font-family:var(--font);text-align:center}.pp-orcs button b{display:block;font-size:17px}.pp-orcs button small{font-size:11px;color:var(--text3)}.pp-orcs button.on{border-color:var(--accent2);background:#0086c22a}
 .pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.pp-card{background:#00364a;border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}.pp-card.none{opacity:.55}.pp-card.none p{font-size:12.5px;color:var(--text3);margin:0}
 .pp-h{display:flex;gap:6px;align-items:center}.pp-tag{font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;background:#ffffff14}.pp-tag.t{background:#f2c23033;color:#ffd27a}.pp-tag.p{background:#2b8fd633;color:#9fdcff}.pp-q{margin-left:auto;font-size:11.5px;color:var(--text2);font-weight:700}
 .pp-desc{font-size:14px}.pp-ref{font-size:12.5px;color:var(--text2)}.pp-chk{font-size:10.5px;background:#f2c23033;color:#ffd27a;border-radius:6px;padding:1px 6px}
@@ -921,7 +921,7 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .pp-ck.conf{flex-wrap:wrap;cursor:default}.pp-ck.conf>span{flex:1;min-width:200px}.pp-ck.conf small{margin-left:0}.pp-ck.conf .qa-seg button{padding:7px 11px;font-size:12px}.pp-nc{flex-basis:100%;margin-top:4px;background:#00364a;border:1px solid #ff3b3066;border-radius:8px;color:var(--text);padding:8px}
 .pp-pick{margin-top:10px;padding-top:10px;border-top:1px solid #ffffff14}.pp-pick-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:500;margin-bottom:6px}.pp-pick-h small{color:var(--text3);font-weight:400}.pp-pick-h .btn{margin-left:auto;padding:4px 10px !important;min-height:0 !important}.pp-pick select{width:100%;margin-bottom:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px}.pp-none{font-size:12px;color:var(--text3);margin:0}
 .chip.pp-chipm{background:#9b7bff22;border-color:#9b7bff66;color:#d6caff}
-@media (max-width:700px){ .pp-orcs{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:700px){ .pp-orcs{grid-template-columns:repeat(2,1fr);grid-auto-flow:row;grid-template-rows:none} }
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -2657,7 +2657,7 @@ const PUMP_ORCS=[10,20,40,100,180];
 const MODEL_ORC={eno180ltv3:[180,'LT'],eno180mtv3:[180,'MT'],eno100ltv3:[100,'LT'],eno40ltv3:[40,'LT']};
 const PREP_CHECKS=[['rec','Réception : référence et plaque signalétique conformes à la gamme','conf'],['etat','Contrôle visuel : pas de choc, bouchons de protection en place','conf'],
   ['brides','Montage des brides / contre-brides et joints'],['test','Test de pression et rupture réalisé (fiche)'],['tag','Étiquetage de la pompe : référence, n° de série, gamme ORC']];
-let pumpPreps=[], pumpCfg={refs:{}}, prepOrc=180, prepOpen=null;
+let pumpPreps=[], pumpCfg={refs:{}}, prepOrc=180, prepTemp='LT', prepOpen=null;
 const pumpOf=k=>{ const c=PUMP_CAT.find(x=>x.k===k); if(!c) return null; const r=(pumpCfg.refs||{})[k]; return r?{...c,ref:r,chk:c.chk}:c; };
 document.addEventListener('firebaseReady',()=>setTimeout(()=>{ if(typeof isInspector==='function'&&isInspector()) return; try{
   window._fsOnSnapshot(window._fsCollection(window._db,'pumpPreps'),s=>{ pumpPreps=s.docs.map(d=>({id:d.id,...d.data()})); if(document.getElementById('scPrep').classList.contains('active')) renderPrep(); if(document.getElementById('pumpPick')) renderPumpPick(); },()=>{});
@@ -2670,12 +2670,13 @@ const prepDone=p=>PREP_CHECKS.filter(([k])=>{ const v=(p.checks||{})[k]||{}; ret
 const prepNok=p=>PREP_CHECKS.filter(([k])=>((p.checks||{})[k]||{}).res==='nok');
 function renderPrep(){
   const el=document.getElementById('prepBody'); if(!el) return; const adm=typeof isTimeAdmin==='function'&&isTimeAdmin();
-  const cards=['LT','MT'].flatMap(tp=>['BP','HP'].map(pr=>pumpOf(prepOrc+'-'+tp+'-'+pr)||{k:prepOrc+'-'+tp+'-'+pr,orc:prepOrc,temp:tp,pres:pr,none:true}));
+  const cards=['BP','HP'].map(pr=>pumpOf(prepOrc+'-'+prepTemp+'-'+pr)||{k:prepOrc+'-'+prepTemp+'-'+pr,orc:prepOrc,temp:prepTemp,pres:pr,none:true});
   const stock=k=>pumpPreps.filter(p=>p.key===k&&p.status==='ready').length, inprep=k=>pumpPreps.filter(p=>p.key===k&&p.status==='prep').length;
   let h=`<div class="qa-top"><div><div class="project-title" style="font-size:26px">Préparation</div><div style="font-size:12px;color:var(--text3)">Sous-ensembles préparés en amont, puis affectés à une machine à l’ouverture de l’OF</div></div></div>
     <div class="db-tabs" style="position:static"><button class="on">🔄 Pompes de cycle</button></div>
-    <div class="db-card"><h3>1. Choisir la gamme ORC</h3><div class="pp-orcs">${PUMP_ORCS.map(o=>`<button class="${o===prepOrc?'on':''}" onclick="prepOrc=${o};renderPrep()"><b>ENO ${o}</b><small>${PUMP_CAT.filter(c=>c.orc===o).length?PUMP_CAT.filter(c=>c.orc===o).length+' versions':'non définie'}</small></button>`).join('')}</div>
-      <h3 style="margin-top:14px">2. Choisir la pompe <small>température × pression</small></h3>
+    <div class="db-card"><h3>1. Choisir la gamme ORC</h3><div class="pp-orcs">${PUMP_ORCS.flatMap(o=>['LT','MT'].map(tp=>{ const n=PUMP_CAT.filter(c=>c.orc===o&&c.temp===tp), rd=pumpPreps.filter(x=>x.orc===o&&x.temp===tp&&x.status==='ready').length;
+        return `<button class="${o===prepOrc&&tp===prepTemp?'on':''} ${n.length?'':'off'}" onclick="prepOrc=${o};prepTemp='${tp}';renderPrep()"><b>ENO ${o} <span class="pp-t ${tp}">${tp}</span></b><small>${n.length?(n.length>1?'BP / HP':n[0].pres)+(rd?' · '+rd+' prête(s)':''):'non définie'}</small></button>`; })).join('')}</div>
+      <h3 style="margin-top:14px">2. Choisir la pompe – ENO ${prepOrc} ${prepTemp} <small>basse pression (BP) ou haute pression (HP)</small></h3>
       <div class="pp-grid">${cards.map(c=>c.none?`<div class="pp-card none"><div class="pp-h"><span class="pp-tag">${c.temp}</span><span class="pp-tag">${c.pres}</span></div><p>Pas de pompe définie pour ENO ${c.orc} ${c.temp} ${c.pres}</p></div>`:
         `<div class="pp-card"><div class="pp-h"><span class="pp-tag t">${c.temp}</span><span class="pp-tag p">${c.pres}</span>${c.qty>1?`<span class="pp-q">× ${c.qty} par ORC</span>`:'<span class="pp-q">× 1 par ORC</span>'}</div>
           <b class="pp-desc">${_esc(c.desc)}</b><div class="pp-ref">Réf. ${c.ref?`<b>${_esc(c.ref)}</b>`:`<span style="color:#ff8a82">à compléter</span>${adm?` <button class="btn btn-outline btn-sm" onclick="pumpSetRef('${c.k}')">Saisir</button>`:''}`}${c.chk?' <span class="pp-chk" title="Valeurs surlignées sur le document source">à confirmer</span>':''}</div>
