@@ -2534,12 +2534,13 @@ function savePressSheet(si,print){ const F=prRead(); session.steps[si].pressureS
 function printPressSheet(si){
   const s=session, F=((s.steps[si]||{}).pressureSheet)||{}, M=(MODELS[s.modelId]||{}).name||'', pj=s.projet||s.serie||'';
   const v=k=>_esc(F[k]||''), dt=x=>x?new Date(x+'T12:00').toLocaleDateString('fr-FR'):'', d=prNum(F.pDep), f=prNum(F.pFin);
+  const logo=((document.querySelector('.enogia-logo img')||{}).src)||'';
   const w=window.open('','_blank'); if(!w){ alert('Autorisez les fenêtres pop-up.'); return; }
-  w.document.write(`<html><head><meta charset="utf-8"><title>Test de pression et rupture ${_esc(pj)}</title><style>
-    @page{size:A4;margin:14mm}body{font-family:Arial,sans-serif;color:#111;font-size:12px}table{width:100%;border-collapse:collapse}td{border:1.5px solid #333;padding:6px 8px;height:22px}
-    .lbl{width:30%;font-weight:600}.gr td{background:#cfd4d6;height:12px;padding:0}.hd{font-size:20px;font-weight:800;text-align:center}.logo{font-size:30px;font-weight:300;letter-spacing:3px;color:#444}.adr{font-size:12px;color:#333;margin-top:10px}.u{font-weight:600;text-align:right;width:46px}
-    .box{border:1.5px solid #333;min-height:120px;padding:8px;margin-top:4px;white-space:pre-wrap}h3{font-size:13px;margin:18px 0 0;text-decoration:underline}.v{color:#0b3d91;font-size:13px}</style></head><body>
-    <table><tr><td rowspan="5" style="width:44%;text-align:center"><div class="logo">ENOGIA</div><div class="adr">Enogia, 19 avenue Paul Héroult<br>13015 Marseille</div></td><td colspan="2" class="hd">TEST DE PRESSION ET RUPTURE</td></tr>
+  w.document.write(`<html><head><meta charset="utf-8"><title>Test de pression et rupture ${_esc(pj)}</title><link href="https://fonts.googleapis.com/css2?family=Abel&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"><style>
+    @page{size:A4;margin:14mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:'Roboto',Arial,sans-serif;color:#0b2a35;font-size:12px}table{width:100%;border-collapse:collapse}td{border:1.5px solid #00455a;padding:6px 8px;height:22px}
+    .lbl{width:30%;font-weight:500;color:#00455a}.gr td{background:linear-gradient(90deg,#00455a,#0086c2,#2aa99e);height:10px;padding:0}.hd{font-family:'Roboto',Arial,sans-serif;font-size:21px;font-weight:700;text-align:center;color:#00455a;letter-spacing:.5px}.logo img{width:62mm;height:auto;display:block;margin:0 auto}.adr{font-family:'Abel','Roboto',sans-serif;font-size:13px;color:#00455a;margin-top:8px;letter-spacing:.3px}.u{font-weight:500;text-align:right;width:46px;color:#00455a}
+    .box{border:1.5px solid #00455a;min-height:120px;padding:8px;margin-top:4px;white-space:pre-wrap}h3{font-size:13px;margin:18px 0 0;text-decoration:underline;color:#00455a;font-weight:500}.v{color:#0b5fa5;font-size:13px;font-weight:500}</style></head><body>
+    <table><tr><td rowspan="5" style="width:44%;text-align:center"><div class="logo">${logo?`<img src="${logo}" alt="ENOGIA">`:'ENOGIA'}</div><div class="adr">Enogia, 43 avenue de Boisbaudran<br>13015 MARSEILLE</div></td><td colspan="2" class="hd">TEST DE PRESSION ET RUPTURE</td></tr>
       <tr><td class="lbl">Composant</td><td class="v">${_esc(M)}</td></tr><tr><td class="lbl">Projet / N. série</td><td class="v">${_esc(pj)}</td></tr><tr><td class="lbl">Date</td><td class="v">${dt(F.date)}</td></tr><tr><td class="lbl">Opérateurs</td><td class="v">${v('ops')}</td></tr></table>
     <table style="margin-top:-1.5px"><tr class="gr"><td colspan="5"></td></tr>
       <tr><td class="lbl">P. service</td><td class="v">${v('pService')}</td><td class="u">Bars</td><td class="lbl">Pression cible (mini)</td><td class="v">${v('pCible')} Bars</td></tr>
@@ -2556,7 +2557,7 @@ function printPressSheet(si){
     <h3>Anomalie(s) détectée(s) :</h3><div class="box v">${v('anoDet')}</div>
     <h3>Anomalie(s) corrigée(s) :</h3><div class="box v">${v('anoCor')}</div>
     <p style="margin-top:14px">Test validé : ${F.validated?'<b>Oui</b>':'☐ Oui &nbsp; ☐ Non'} &nbsp;&nbsp; Visa : ______________________</p>
-    <script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close(); }
+    <script>(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>print(),300))<\/script></body></html>`); w.document.close(); }
 // Tableau de bord (onglet Temps) : durée de mise en pression par machine
 function renderPressSection(list){
   const R=list.map(s=>({s,P:pressInfo(s)})).filter(x=>x.P&&(x.P.h!=null||x.P.started));
