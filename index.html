@@ -917,7 +917,8 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .pp-desc{font-size:14px}.pp-ref{font-size:12.5px;color:var(--text2)}.pp-chk{font-size:10.5px;background:#f2c23033;color:#ffd27a;border-radius:6px;padding:1px 6px}
 .pp-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pp-meta span{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}.pp-meta b{display:block;font-size:12.5px;color:var(--text);text-transform:none;letter-spacing:0}
 .pp-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;border-top:1px solid #ffffff0d}.pp-foot small{font-size:11px;color:var(--text3)}
-.pp-box{max-width:680px;max-height:92vh;overflow:auto}.pp-ck{display:flex !important;align-items:center;gap:8px;margin:4px 0 !important;padding:8px 10px;border:1px solid var(--border);border-radius:8px;text-transform:none !important;letter-spacing:0 !important;font-size:13px !important;color:var(--text) !important;cursor:pointer}.pp-ck input{width:auto !important}.pp-ck small{margin-left:auto;color:var(--text3);font-size:11px}.pp-ck.on{border-color:#2aa99e88;background:#2aa99e14}
+.pp-box{max-width:680px;max-height:92vh;overflow:auto}.pp-ck{display:flex !important;align-items:center;gap:8px;margin:4px 0 !important;padding:8px 10px;border:1px solid var(--border);border-radius:8px;text-transform:none !important;letter-spacing:0 !important;font-size:13px !important;color:var(--text) !important;cursor:pointer}.pp-ck input{width:auto !important}.pp-ck small{margin-left:auto;color:var(--text3);font-size:11px}.pp-ck.on{border-color:#2aa99e88;background:#2aa99e14}.pp-ck.ko{border-color:#ff3b3088;background:#ff3b3014}
+.pp-ck.conf{flex-wrap:wrap;cursor:default}.pp-ck.conf>span{flex:1;min-width:200px}.pp-ck.conf small{margin-left:0}.pp-ck.conf .qa-seg button{padding:7px 11px;font-size:12px}.pp-nc{flex-basis:100%;margin-top:4px;background:#00364a;border:1px solid #ff3b3066;border-radius:8px;color:var(--text);padding:8px}
 .pp-pick{margin-top:10px;padding-top:10px;border-top:1px solid #ffffff14}.pp-pick-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:500;margin-bottom:6px}.pp-pick-h small{color:var(--text3);font-weight:400}.pp-pick-h .btn{margin-left:auto;padding:4px 10px !important;min-height:0 !important}.pp-pick select{width:100%;margin-bottom:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px}.pp-none{font-size:12px;color:var(--text3);margin:0}
 .chip.pp-chipm{background:#9b7bff22;border-color:#9b7bff66;color:#d6caff}
 @media (max-width:700px){ .pp-orcs{grid-template-columns:repeat(3,1fr)} }
@@ -1709,9 +1710,6 @@ const STEPS_180LTV3=[
       {txt:'Liaison partie haute et pot de décantation',torque:null,qty:1},
       {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]},
     {id:'cool7',label:'7. Sertissage des tubes PVC',actions:[
-      {txt:'Couper les tubes d’équerre et ébavurer',torque:null,qty:1},
-      {txt:'Marquer la profondeur d’emboîtement sur chaque tube',torque:null,qty:1},
-      {txt:'Emboîter les tubes à fond dans les raccords à sertir',torque:null,qty:1},
       {txt:'Sertir chaque raccord à la pince (mâchoire adaptée au Ø 20 / Ø 26)',torque:null,qty:1},
       {txt:'Contrôler chaque sertissage : repère d’emboîtement visible, aucun jeu',torque:null,qty:1}]}
   ]},
@@ -1927,9 +1925,6 @@ const STEPS_180MTV3=[
       {txt:'Liaison partie haute et pot de décantation',torque:null,qty:1},
       {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]},
     {id:'mcool7',label:'7. Sertissage des tubes PVC',actions:[
-      {txt:'Couper les tubes d’équerre et ébavurer',torque:null,qty:1},
-      {txt:'Marquer la profondeur d’emboîtement sur chaque tube',torque:null,qty:1},
-      {txt:'Emboîter les tubes à fond dans les raccords à sertir',torque:null,qty:1},
       {txt:'Sertir chaque raccord à la pince (mâchoire adaptée au Ø 20 / Ø 26)',torque:null,qty:1},
       {txt:'Contrôler chaque sertissage : repère d’emboîtement visible, aucun jeu',torque:null,qty:1}]}
   ]},
@@ -2660,7 +2655,7 @@ const PUMP_CAT=[
  {orc:180,temp:'MT',pres:'HP',delta:'9,66 bar',evap:'18 bar a – 31 m³/h',desc:'CRN20-10 KX-FGJ-A-V 3x400/690 50 HZ',ref:'93465803',qty:2}].map(x=>({...x,k:x.orc+'-'+x.temp+'-'+x.pres}));
 const PUMP_ORCS=[10,20,40,100,180];
 const MODEL_ORC={eno180ltv3:[180,'LT'],eno180mtv3:[180,'MT'],eno100ltv3:[100,'LT'],eno40ltv3:[40,'LT']};
-const PREP_CHECKS=[['rec','Réception : référence et plaque signalétique conformes à la gamme'],['etat','Contrôle visuel : pas de choc, bouchons de protection en place'],['sn','Relevé du n° de série de la pompe'],
+const PREP_CHECKS=[['rec','Réception : référence et plaque signalétique conformes à la gamme','conf'],['etat','Contrôle visuel : pas de choc, bouchons de protection en place','conf'],
   ['brides','Montage des brides / contre-brides et joints'],['test','Test de pression et rupture réalisé (fiche)'],['tag','Étiquetage de la pompe : référence, n° de série, gamme ORC']];
 let pumpPreps=[], pumpCfg={refs:{}}, prepOrc=180, prepOpen=null;
 const pumpOf=k=>{ const c=PUMP_CAT.find(x=>x.k===k); if(!c) return null; const r=(pumpCfg.refs||{})[k]; return r?{...c,ref:r,chk:c.chk}:c; };
@@ -2671,7 +2666,8 @@ async function prepWrite(p){ p.updatedAt=new Date().toISOString(); const i=pumpP
 function showPrep(){ showScreen('scPrep'); renderPrep(); }
 const prepStatus={prep:['En préparation','#2b8fd6'],ready:['Prête','#2aa99e'],assigned:['Affectée','#9b7bff']};
 const prepChip=st=>{ const s=prepStatus[st]||prepStatus.prep; return `<span class="qa-st" style="background:${s[1]}22;color:${s[1]};border-color:${s[1]}66">${s[0]}</span>`; };
-const prepDone=p=>PREP_CHECKS.filter(([k])=>((p.checks||{})[k]||{}).done).length;
+const prepDone=p=>PREP_CHECKS.filter(([k])=>{ const v=(p.checks||{})[k]||{}; return v.done&&v.res!=='nok'; }).length;
+const prepNok=p=>PREP_CHECKS.filter(([k])=>((p.checks||{})[k]||{}).res==='nok');
 function renderPrep(){
   const el=document.getElementById('prepBody'); if(!el) return; const adm=typeof isTimeAdmin==='function'&&isTimeAdmin();
   const cards=['LT','MT'].flatMap(tp=>['BP','HP'].map(pr=>pumpOf(prepOrc+'-'+tp+'-'+pr)||{k:prepOrc+'-'+tp+'-'+pr,orc:prepOrc,temp:tp,pres:pr,none:true}));
@@ -2690,7 +2686,7 @@ function renderPrep(){
     if(!L.length&&st==='assigned') return '';
     return `<div class="qa-gh">${t} <span>${L.length}</span></div>${L.length?`<div class="qa-list">${L.map(p=>{ const c=pumpOf(p.key)||{}, n=prepDone(p);
       return `<div class="qa-card" role="button" tabindex="0" onclick="prepOpenId('${p.id}')"><div class="qa-c1"><b>ENO ${c.orc} ${c.temp} · ${c.pres}</b>${prepChip(p.status)}</div><div class="qa-c2">${_esc(c.desc||'')} · réf. ${_esc(p.ref||c.ref||'—')}</div>
-        <div class="qa-c3"><span>N° série ${p.serial?'<b>'+_esc(p.serial)+'</b>':'—'}</span><span>☑ ${n}/${PREP_CHECKS.length}</span>${(p.sheet||{}).validated?'<span style="color:#7fe3d8">✓ test pression</span>':''}${p.pj?`<span>→ <b>${_esc(p.pj)}</b></span>`:''}</div></div>`; }).join('')}</div>`:'<p class="caisse-note">Aucune pompe.</p>'}`; }).join('');
+        <div class="qa-c3"><span>N° série ${p.serial?'<b>'+_esc(p.serial)+'</b>':'—'}</span><span>☑ ${n}/${PREP_CHECKS.length}</span>${prepNok(p).length?'<span style="color:#ff8a82">✗ non conforme</span>':''}${(p.sheet||{}).validated?'<span style="color:#7fe3d8">✓ test pression</span>':''}${p.pj?`<span>→ <b>${_esc(p.pj)}</b></span>`:''}</div></div>`; }).join('')}</div>`:'<p class="caisse-note">Aucune pompe.</p>'}`; }).join('');
   el.innerHTML=h;
 }
 async function pumpSetRef(k){ const v=(prompt('Référence de la pompe '+k.replace(/-/g,' ')+' :')||'').trim(); if(!v) return; pumpCfg.refs={...(pumpCfg.refs||{}),[k]:v}; try{ await window._fsSetDoc(window._fsDoc(window._db,'planConfig','pumps'),pumpCfg); }catch(e){} renderPrep(); }
@@ -2700,17 +2696,23 @@ function prepOpenId(id){ prepOpen=id; const ov=document.getElementById('ppOv')||
 function renderPrepBox(){ const box=document.getElementById('ppBox'), p=pumpPreps.find(x=>x.id===prepOpen); if(!box||!p) return; const c=pumpOf(p.key)||{}, lock=p.status==='assigned', n=prepDone(p), S=p.sheet||{};
   const cand=(typeof liveSessions!=='undefined'&&liveSessions.length?liveSessions:sessions).filter(s=>{ const m=MODEL_ORC[s.modelId]; return m&&m[0]===p.orc&&m[1]===p.temp&&calcProgress(s).pct<100; });
   box.innerHTML=`<h3>🔄 Préparation pompe de cycle ${prepChip(p.status)}</h3><div class="req-sub">ENO ${c.orc} ${c.temp} · ${c.pres} · <b>${_esc(c.desc||'')}</b> · réf. ${_esc(p.ref||c.ref||'à compléter')} · ${c.qty} par ORC</div>
-    <label>N° de série de la pompe</label><input id="ppSn" value="${_esc(p.serial||'')}" ${lock?'disabled':''} placeholder="Relevé sur la plaque signalétique" onchange="prepSet('serial',this.value)">
-    <label>Étapes de préparation</label>${PREP_CHECKS.map(([k,l])=>{ const v=(p.checks||{})[k]||{}; return `<label class="pp-ck ${v.done?'on':''}"><input type="checkbox" ${v.done?'checked':''} ${lock?'disabled':''} onchange="prepCheck('${k}',this.checked)"> <span>${l}</span>${v.done?`<small>${_esc(String(v.by||'').split('@')[0])} · ${new Date(v.at).toLocaleDateString('fr-FR')}</small>`:''}</label>`; }).join('')}
+    <label>N° de série de la pompe <small style="text-transform:none;letter-spacing:0;color:var(--text3)">– les 8 premiers chiffres sont la référence, complétez la fin</small></label><input id="ppSn" value="${_esc(p.serial||((p.ref||c.ref)?(p.ref||c.ref)+'-':''))}" ${lock?'disabled':''} placeholder="Relevé sur la plaque signalétique" onfocus="const v=this.value;this.value='';this.value=v" onchange="prepSet('serial',this.value)">
+    <label>Étapes de préparation</label>${PREP_CHECKS.map(([k,l,ty])=>{ const v=(p.checks||{})[k]||{}, who=v.done?`<small>${_esc(String(v.by||'').split('@')[0])} · ${new Date(v.at).toLocaleDateString('fr-FR')}</small>`:'';
+      if(ty==='conf'){ const r=v.done?(v.res||'ok'):''; return `<div class="pp-ck conf ${r==='ok'?'on':r==='nok'?'ko':''}"><span>${l}</span>${who}<div class="qa-seg"><button class="${r==='ok'?'on ok':''}" ${lock?'disabled':''} onclick="prepConf('${k}','${r==='ok'?'':'ok'}')">✓ Conforme</button><button class="${r==='nok'?'on nok':''}" ${lock?'disabled':''} onclick="prepConf('${k}','${r==='nok'?'':'nok'}')">✗ Non conforme</button></div>${r==='nok'?`<input class="pp-nc" placeholder="Décrire l’écart constaté (obligatoire)" value="${_esc(v.comment||'')}" ${lock?'disabled':''} onchange="prepConfNote('${k}',this.value)">`:''}</div>`; }
+      return `<label class="pp-ck ${v.done?'on':''}"><input type="checkbox" ${v.done?'checked':''} ${lock?'disabled':''} onchange="prepCheck('${k}',this.checked)"> <span>${l}</span>${who}</label>`; }).join('')}
+    ${prepNok(p).length?`<div class="qa-warn">✗ Non conforme : ${prepNok(p).map(([k,l])=>_esc(l.split(' :')[0])+(((p.checks||{})[k]||{}).comment?' – '+_esc(p.checks[k].comment):'')).join(' · ')}. La pompe ne peut pas être déclarée prête.</div>`:''}
     <div class="pr-card"><div><b>📄 Fiche de test de pression et rupture</b><small>${S.pTest?`Test ${prFmt(prNum(S.pTest))} bar · `:''}${prNum(S.pDep)!=null&&prNum(S.pFin)!=null?`baisse ${prFmt(prNum(S.pFin)-prNum(S.pDep))} bar · `:''}${S.validated?'<span style="color:#7fe3d8">✓ test validé</span>':'non validé'}</small></div>
       <button class="btn btn-primary btn-sm" ${lock?'disabled':''} onclick="prepSheet()">Remplir la fiche</button><button class="btn btn-outline btn-sm" onclick="printPressDoc(prepMeta(),(pumpPreps.find(x=>x.id===prepOpen)||{}).sheet||{})">🖨 Imprimer</button></div>
     ${p.status==='assigned'?`<div class="qa-lock">Affectée à <b>${_esc(p.pj||'')}</b> le ${new Date(p.assignedAt).toLocaleDateString('fr-FR')}</div>`:''}
     ${p.status==='ready'?`<label>Affecter à une machine en cours</label><div style="display:flex;gap:6px"><select id="ppSess" class="qa-sel" style="flex:1">${cand.map(s=>`<option value="${s.id}">${_esc(s.projet||s.serie||'')} · ${_esc((MODELS[s.modelId]||{}).name||'')}</option>`).join('')||'<option value="">Aucune machine compatible en cours</option>'}</select><button class="btn btn-outline btn-sm" ${cand.length?'':'disabled'} onclick="prepAssign(document.getElementById('ppSess').value)">Affecter</button></div>`:''}
     <div class="req-actions">${(typeof isTimeAdmin==='function'&&isTimeAdmin())?`<button class="btn btn-outline" onclick="prepDelete()">🗑</button>${p.status!=='prep'?`<button class="btn btn-outline" onclick="prepRelease()">↶ ${p.status==='assigned'?'Libérer':'Remettre en préparation'}</button>`:''}`:''}
-      <button class="btn btn-outline" onclick="document.getElementById('ppOv').remove();prepOpen=null">Fermer</button>${p.status==='prep'?`<button class="btn btn-primary" ${n===PREP_CHECKS.length&&p.serial&&S.validated?'':'disabled'} title="Toutes les étapes, le n° de série et un test de pression validé" onclick="prepReady()">✓ Déclarer prête</button>`:''}</div>`; }
+      <button class="btn btn-outline" onclick="document.getElementById('ppOv').remove();prepOpen=null">Fermer</button>${p.status==='prep'?`<button class="btn btn-primary" ${n===PREP_CHECKS.length&&prepSnOk(p)&&S.validated?'':'disabled'} title="Toutes les étapes conformes, le n° de série complet et un test de pression validé" onclick="prepReady()">✓ Déclarer prête</button>`:''}</div>`; }
 const prepCur=()=>pumpPreps.find(x=>x.id===prepOpen);
 function prepMeta(){ const p=prepCur()||{}, c=pumpOf(p.key)||{}; return {comp:`Pompe de cycle ${c.desc||''} – réf. ${p.ref||c.ref||''} (ENO ${c.orc} ${c.temp} ${c.pres})`,pj:p.serial||'',pjLabel:'N° série pompe',hint:'pompe prête à monter'}; }
-async function prepSet(k,v){ const p=prepCur(); if(!p) return; p[k]=String(v).trim(); if(k==='serial'&&p.serial) p.checks={...(p.checks||{}),sn:{done:true,by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}}; await prepWrite(p); renderPrepBox(); renderPrep(); }
+const prepSnOk=p=>{ const s=String(p.serial||'').trim(), r=String(p.ref||(pumpOf(p.key)||{}).ref||''); return !!s&&!(r&&(s===r||s===r+'-')); };
+async function prepSet(k,v){ const p=prepCur(); if(!p) return; p[k]=String(v).trim(); if(k==='serial'&&!prepSnOk(p)) p.serial=''; await prepWrite(p); renderPrepBox(); renderPrep(); }
+async function prepConf(k,r){ const p=prepCur(); if(!p) return; p.checks={...(p.checks||{})}; if(r) p.checks[k]={...(p.checks[k]||{}),done:true,res:r,by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}; else delete p.checks[k]; if(r==='ok') delete p.checks[k].comment; await prepWrite(p); renderPrepBox(); renderPrep(); }
+async function prepConfNote(k,v){ const p=prepCur(); if(!p||!(p.checks||{})[k]) return; p.checks[k].comment=String(v).trim(); await prepWrite(p); renderPrepBox(); renderPrep(); }
 async function prepCheck(k,on){ const p=prepCur(); if(!p) return; p.checks={...(p.checks||{})}; if(on) p.checks[k]={done:true,by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}; else delete p.checks[k]; await prepWrite(p); renderPrepBox(); renderPrep(); }
 function prepSheet(){ const p=prepCur(); if(!p) return; const meta=prepMeta(); openPressForm(meta,p.sheet,async(F,print)=>{ p.sheet=F; if(F.validated) p.checks={...(p.checks||{}),test:{done:true,by:F.by,at:F.at}}; await prepWrite(p); renderPrepBox(); renderPrep(); if(print) printPressDoc(meta,F); }); }
 async function prepReady(){ const p=prepCur(); p.status='ready'; p.readyAt=new Date().toISOString(); await prepWrite(p); renderPrepBox(); renderPrep(); toast('✓ Pompe prête : elle sera proposée à l’ouverture d’un OF ENO '+p.orc+' '+p.temp,'ok'); }
