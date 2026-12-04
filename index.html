@@ -911,6 +911,16 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .pr-calc{margin:10px 0;font-size:13px;color:var(--text2)}.pr-calc .ok{color:#2ee07a;font-weight:700}.pr-calc .nok{color:#ff8a82;font-weight:700}.pr-calc .btn{padding:3px 8px !important;min-height:0 !important}
 .yr-banner{background:#0086c21f;border:1px solid #0086c266;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#9fdcff}
 .yr-tot td{border-top:2px solid var(--border);font-weight:700}.yr-avg td{color:#9fdcff;font-weight:600}
+.pp-orcs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.pp-orcs button{background:#00364a;border:2px solid var(--border);border-radius:12px;padding:10px;color:var(--text);cursor:pointer;font-family:var(--font);text-align:center}.pp-orcs button b{display:block;font-size:17px}.pp-orcs button small{font-size:11px;color:var(--text3)}.pp-orcs button.on{border-color:var(--accent2);background:#0086c22a}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.pp-card{background:#00364a;border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}.pp-card.none{opacity:.55}.pp-card.none p{font-size:12.5px;color:var(--text3);margin:0}
+.pp-h{display:flex;gap:6px;align-items:center}.pp-tag{font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;background:#ffffff14}.pp-tag.t{background:#f2c23033;color:#ffd27a}.pp-tag.p{background:#2b8fd633;color:#9fdcff}.pp-q{margin-left:auto;font-size:11.5px;color:var(--text2);font-weight:700}
+.pp-desc{font-size:14px}.pp-ref{font-size:12.5px;color:var(--text2)}.pp-chk{font-size:10.5px;background:#f2c23033;color:#ffd27a;border-radius:6px;padding:1px 6px}
+.pp-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pp-meta span{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}.pp-meta b{display:block;font-size:12.5px;color:var(--text);text-transform:none;letter-spacing:0}
+.pp-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;border-top:1px solid #ffffff0d}.pp-foot small{font-size:11px;color:var(--text3)}
+.pp-box{max-width:680px;max-height:92vh;overflow:auto}.pp-ck{display:flex !important;align-items:center;gap:8px;margin:4px 0 !important;padding:8px 10px;border:1px solid var(--border);border-radius:8px;text-transform:none !important;letter-spacing:0 !important;font-size:13px !important;color:var(--text) !important;cursor:pointer}.pp-ck input{width:auto !important}.pp-ck small{margin-left:auto;color:var(--text3);font-size:11px}.pp-ck.on{border-color:#2aa99e88;background:#2aa99e14}
+.pp-pick{margin-top:10px;padding-top:10px;border-top:1px solid #ffffff14}.pp-pick-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:500;margin-bottom:6px}.pp-pick-h small{color:var(--text3);font-weight:400}.pp-pick-h .btn{margin-left:auto;padding:4px 10px !important;min-height:0 !important}.pp-pick select{width:100%;margin-bottom:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px}.pp-none{font-size:12px;color:var(--text3);margin:0}
+.chip.pp-chipm{background:#9b7bff22;border-color:#9b7bff66;color:#d6caff}
+@media (max-width:700px){ .pp-orcs{grid-template-columns:repeat(3,1fr)} }
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -1043,6 +1053,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
     <div class="menu-sec">Montage</div>
     <button class="menu-item" onclick="closeAppMenu();goHome()"><span class="menu-item-icon">🏠</span> Accueil — checklists</button>
     <button class="menu-item" onclick="closeAppMenu();showModelSelector()"><span class="menu-item-icon">⚙️</span> Sélection gamme</button>
+    <button class="menu-item" onclick="closeAppMenu();showPrep()"><span class="menu-item-icon">🧰</span> Préparation</button>
     <div class="menu-sec">Pilotage</div>
     <button class="menu-item" onclick="closeAppMenu();showDashboard()"><span class="menu-item-icon">📊</span> Tableau de bord</button>
     <button class="menu-item" onclick="closeAppMenu();showPlanning()"><span class="menu-item-icon">📋</span> Planning de production</button>
@@ -1081,6 +1092,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
     <div style="background:#00364a;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px">
       <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px">📦 Disponibilité des composants <span style="font-size:11px;font-weight:400;color:var(--text3)">— indiquez pour chacun s’il est présent ou manquant</span></div>
       <div class="comp-list" id="compList"></div>
+      <div id="pumpPick"></div>
       <div id="inStockGlobalMsg" style="margin-top:8px;font-size:11px;color:var(--text3);text-align:right">En attente de confirmation</div>
     </div>
     <button class="btn btn-primary btn-full" id="btnStartSession" onclick="startSession()" disabled title="Indiquez pour chaque composant s’il est disponible ou manquant">▶ Démarrer le montage</button>
@@ -1695,7 +1707,13 @@ const STEPS_180LTV3=[
       {txt:'Pose du filtre',torque:null,qty:1}]},
     {id:'cool6',label:'6. Façonnage de finition',actions:[
       {txt:'Liaison partie haute et pot de décantation',torque:null,qty:1},
-      {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]}
+      {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]},
+    {id:'cool7',label:'7. Sertissage des tubes PVC',actions:[
+      {txt:'Couper les tubes d’équerre et ébavurer',torque:null,qty:1},
+      {txt:'Marquer la profondeur d’emboîtement sur chaque tube',torque:null,qty:1},
+      {txt:'Emboîter les tubes à fond dans les raccords à sertir',torque:null,qty:1},
+      {txt:'Sertir chaque raccord à la pince (mâchoire adaptée au Ø 20 / Ø 26)',torque:null,qty:1},
+      {txt:'Contrôler chaque sertissage : repère d’emboîtement visible, aucun jeu',torque:null,qty:1}]}
   ]},
   {id:'elec',name:'Assemblage électrique',icon:'⚡',items:[
     {id:'el1',label:'Résistances CBT-V560',actions:[{txt:'Fixer les deux résistances au châssis',torque:null,qty:'8× M6'}]},
@@ -1907,7 +1925,13 @@ const STEPS_180MTV3=[
       {txt:'Pose du filtre',torque:null,qty:1}]},
     {id:'mcool6',label:'6. Façonnage de finition',actions:[
       {txt:'Liaison partie haute et pot de décantation',torque:null,qty:1},
-      {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]}
+      {txt:'Liaison partie basse et pompe cooling',torque:null,qty:1}]},
+    {id:'mcool7',label:'7. Sertissage des tubes PVC',actions:[
+      {txt:'Couper les tubes d’équerre et ébavurer',torque:null,qty:1},
+      {txt:'Marquer la profondeur d’emboîtement sur chaque tube',torque:null,qty:1},
+      {txt:'Emboîter les tubes à fond dans les raccords à sertir',torque:null,qty:1},
+      {txt:'Sertir chaque raccord à la pince (mâchoire adaptée au Ø 20 / Ø 26)',torque:null,qty:1},
+      {txt:'Contrôler chaque sertissage : repère d’emboîtement visible, aucun jeu',torque:null,qty:1}]}
   ]},
   {id:'elec_mtv3',name:'Assemblage électrique',icon:'⚡',items:[
     {id:'mtvel1',label:'Résistances CBT-V560',actions:[{txt:'Fixer les deux résistances au châssis (8× M6)',torque:null,qty:1}]},
@@ -2508,18 +2532,20 @@ function renderPressCard(si){
   const st=session.steps[si]||{}, F=st.pressureSheet||{}, P=pressInfo(session)||{}, ok=prNum(F.pTest)!=null&&prNum(F.pCible)!=null?prNum(F.pTest)>=prNum(F.pCible):null;
   return `<div class="pr-card"><div><b>📄 Fiche de test de pression et rupture</b><small>${F.pTest?`Test ${prFmt(prNum(F.pTest))} bar${ok===false?' <span style="color:#ff8a82">sous la cible</span>':''} · `:''}${P.drop!=null?`baisse ${P.drop>0?'+':''}${prFmt(P.drop)} bar · `:''}en pression : ${prFmtDur(P.h)}${P.src?` <span class="pr-src">${P.src}</span>`:''}${F.fuite==='oui'?' · <span style="color:#ff8a82">fuite détectée</span>':''}${F.validated?' · <span style="color:#7fe3d8">✓ test validé</span>':''}</small></div>
     <button class="btn btn-primary btn-sm" onclick="openPressSheet(${si})">Remplir la fiche</button><button class="btn btn-outline btn-sm" onclick="printPressSheet(${si})">🖨 Imprimer</button></div>`; }
-function openPressSheet(si){
-  const st=session.steps[si], F={gaz:'Azote',date:todayKey(),...(st.pressureSheet||{})}, M=(MODELS[session.modelId]||{}).name||'', pj=session.projet||session.serie||'';
+function pressMetaSession(){ return {comp:(MODELS[session.modelId]||{}).name||'',pj:session.projet||session.serie||'',hint:'autorise le traçage des traits de serrage'}; }
+function openPressSheet(si){ const meta=pressMetaSession(); openPressForm(meta,(session.steps[si]||{}).pressureSheet,(F,print)=>{ session.steps[si].pressureSheet=F; saveState(); renderStep(); if(print) printPressDoc(meta,F); }); }
+function openPressForm(meta,F0,onSave){
+  window._prSave=onSave; const F={gaz:'Azote',date:todayKey(),...(F0||{})}, M=meta.comp, pj=meta.pj;
   const inp=([k,l,t])=>`<label>${l}<input id="pr_${k}" ${t==='num'?'type="number" step="0.01" inputmode="decimal"':t==='date'?'type="date"':t==='time'?'type="time"':'type="text"'} value="${_esc(F[k]??'')}" oninput="prLive()"></label>`;
   const ov=document.createElement('div'); ov.className='req-overlay'; ov.id='prOv';
-  ov.innerHTML=`<div class="req-box pr-box" onclick="event.stopPropagation()"><h3>Test de pression et rupture</h3><div class="req-sub">Composant : <b>${_esc(M)}</b> · Projet / N° série : <b>${_esc(pj)}</b></div>
+  ov.innerHTML=`<div class="req-box pr-box" onclick="event.stopPropagation()"><h3>Test de pression et rupture</h3><div class="req-sub">Composant : <b>${_esc(M)}</b> · ${_esc(meta.pjLabel||'Projet / N° série')} : <b>${_esc(pj)}</b></div>
     <div class="pr-grid">${PR_FIELDS.map(inp).join('')}</div>
     <div class="pr-calc" id="prCalc"></div>
     <div class="pr-grid"><label>Fuites détectées<select id="pr_fuite" onchange="prLive()"><option value="non" ${F.fuite!=='oui'?'selected':''}>Non</option><option value="oui" ${F.fuite==='oui'?'selected':''}>Oui</option></select></label><label>Localisation de la fuite<input id="pr_fuiteLoc" type="text" value="${_esc(F.fuiteLoc||'')}"></label></div>
     <label>Anomalie(s) détectée(s)</label><textarea id="pr_anoDet" class="qa-com">${_esc(F.anoDet||'')}</textarea>
     <label>Anomalie(s) corrigée(s)</label><textarea id="pr_anoCor" class="qa-com">${_esc(F.anoCor||'')}</textarea>
-    <label class="rp-chk"><input type="checkbox" id="pr_validated" ${F.validated?'checked':''}> Test de pression validé (autorise le traçage des traits de serrage)</label>
-    <div class="req-actions"><button class="btn btn-outline" onclick="document.getElementById('prOv').remove()">Fermer</button><button class="btn btn-outline" onclick="savePressSheet(${si},true)">🖨 Enregistrer et imprimer</button><button class="btn btn-primary" onclick="savePressSheet(${si})">Enregistrer</button></div></div>`;
+    <label class="rp-chk"><input type="checkbox" id="pr_validated" ${F.validated?'checked':''}> Test de pression validé${meta.hint?' ('+meta.hint+')':''}</label>
+    <div class="req-actions"><button class="btn btn-outline" onclick="document.getElementById('prOv').remove()">Fermer</button><button class="btn btn-outline" onclick="prSaveForm(true)">🖨 Enregistrer et imprimer</button><button class="btn btn-primary" onclick="prSaveForm(false)">Enregistrer</button></div></div>`;
   ov.addEventListener('click',()=>ov.remove()); document.body.appendChild(ov); prLive();
 }
 function prRead(){ const F={}; PR_FIELDS.forEach(([k])=>{ F[k]=(document.getElementById('pr_'+k)||{}).value||''; }); ['fuite','fuiteLoc','anoDet','anoCor'].forEach(k=>F[k]=(document.getElementById('pr_'+k)||{}).value||''); F.validated=!!(document.getElementById('pr_validated')||{}).checked; return F; }
@@ -2530,9 +2556,10 @@ function prLive(){ const F=prRead(), c=document.getElementById('prCalc'); if(!c)
   if(d!=null&&f!=null) parts.push(`Baisse de pression : <b>${f-d>0?'+':''}${prFmt(f-d)} bar</b>`);
   if(a&&b&&b>a) parts.push(`Durée en pression : <b>${prFmtDur((b-a)/36e5)}</b>`);
   c.innerHTML=parts.join(' · '); }
-function savePressSheet(si,print){ const F=prRead(); session.steps[si].pressureSheet={...F,by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}; saveState(); document.getElementById('prOv').remove(); renderStep(); toast('📄 Fiche de test enregistrée','ok'); if(print) printPressSheet(si); }
-function printPressSheet(si){
-  const s=session, F=((s.steps[si]||{}).pressureSheet)||{}, M=(MODELS[s.modelId]||{}).name||'', pj=s.projet||s.serie||'';
+function prSaveForm(print){ const F={...prRead(),by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}; document.getElementById('prOv').remove(); toast('📄 Fiche de test enregistrée','ok'); if(typeof window._prSave==='function') window._prSave(F,print); }
+function printPressSheet(si){ printPressDoc(pressMetaSession(),((session.steps[si]||{}).pressureSheet)||{}); }
+function printPressDoc(meta,F){
+  F=F||{}; const M=meta.comp, pj=meta.pj;
   const v=k=>_esc(F[k]||''), dt=x=>x?new Date(x+'T12:00').toLocaleDateString('fr-FR'):'', d=prNum(F.pDep), f=prNum(F.pFin);
   const logo=((document.querySelector('.enogia-logo img')||{}).src)||'';
   const w=window.open('','_blank'); if(!w){ alert('Autorisez les fenêtres pop-up.'); return; }
@@ -2541,7 +2568,7 @@ function printPressSheet(si){
     .lbl{width:30%;font-weight:500;color:#00455a}.gr td{background:linear-gradient(90deg,#00455a,#0086c2,#2aa99e);height:10px;padding:0}.hd{font-family:'Roboto',Arial,sans-serif;font-size:21px;font-weight:700;text-align:center;color:#00455a;letter-spacing:.5px}.logo img{width:62mm;height:auto;display:block;margin:0 auto}.adr{font-family:'Abel','Roboto',sans-serif;font-size:13px;color:#00455a;margin-top:8px;letter-spacing:.3px}.u{font-weight:500;text-align:right;width:46px;color:#00455a}
     .box{border:1.5px solid #00455a;min-height:120px;padding:8px;margin-top:4px;white-space:pre-wrap}h3{font-size:13px;margin:18px 0 0;text-decoration:underline;color:#00455a;font-weight:500}.v{color:#0b5fa5;font-size:13px;font-weight:500}</style></head><body>
     <table><tr><td rowspan="5" style="width:44%;text-align:center"><div class="logo">${logo?`<img src="${logo}" alt="ENOGIA">`:'ENOGIA'}</div><div class="adr">Enogia, 43 avenue de Boisbaudran<br>13015 MARSEILLE</div></td><td colspan="2" class="hd">TEST DE PRESSION ET RUPTURE</td></tr>
-      <tr><td class="lbl">Composant</td><td class="v">${_esc(M)}</td></tr><tr><td class="lbl">Projet / N. série</td><td class="v">${_esc(pj)}</td></tr><tr><td class="lbl">Date</td><td class="v">${dt(F.date)}</td></tr><tr><td class="lbl">Opérateurs</td><td class="v">${v('ops')}</td></tr></table>
+      <tr><td class="lbl">Composant</td><td class="v">${_esc(M)}</td></tr><tr><td class="lbl">${_esc(meta.pjLabel||'Projet / N. série')}</td><td class="v">${_esc(pj)}</td></tr><tr><td class="lbl">Date</td><td class="v">${dt(F.date)}</td></tr><tr><td class="lbl">Opérateurs</td><td class="v">${v('ops')}</td></tr></table>
     <table style="margin-top:-1.5px"><tr class="gr"><td colspan="5"></td></tr>
       <tr><td class="lbl">P. service</td><td class="v">${v('pService')}</td><td class="u">Bars</td><td class="lbl">Pression cible (mini)</td><td class="v">${v('pCible')} Bars</td></tr>
       <tr><td class="lbl">Gaz utilisé</td><td class="v" colspan="2">${v('gaz')}</td><td class="lbl">Pression de test</td><td class="v">${v('pTest')} Bars</td></tr>
@@ -2615,6 +2642,97 @@ function renderYearSummary(byYM,y){
     ${line('Total '+y,T,false)}${line('Moyenne mensuelle',T,true)}</tbody></table></div>
     <p class="caisse-note">Une machine est rattachée au mois où elle a démarré. Moyenne mensuelle = total de l’année ÷ ${k} mois avec activité ; heures par machine = moyenne sur toutes les machines de la période.</p></div>`;
 }
+
+// ===================== PRÉPARATION : POMPES DE CYCLE =====================
+// Catalogue (tableau gammes ORC → pompe de cycle). chk = valeur à confirmer (surlignée sur le document source).
+const PUMP_CAT=[
+ {orc:20,temp:'LT',pres:'BP',delta:'6 bar',evap:'7,5 bar a – 4,5 m³/h',desc:'CRN5-12 KX-FGJ-A-V 3x230/400 50HZ',ref:'92674868',qty:1,chk:true},
+ {orc:20,temp:'LT',pres:'HP',delta:'6 bar',evap:'13,5 bar a – 5 m³/h',desc:'CRN5-22 KX-FGJ-A-V 3x400D 50HZ',ref:'92674895',qty:1,chk:true},
+ {orc:20,temp:'MT',pres:'BP',delta:'–',evap:'15,8 bar a – 5,5 m³/h',desc:'CRN5-22 KX-FGJ-A-V 3x400D 50HZ',ref:'92674895',qty:1},
+ {orc:20,temp:'MT',pres:'HP',delta:'–',evap:'15,8 bar a – 5,5 m³/h',desc:'CRN5-22 KX-FGJ-A-V 3x400D 50HZ',ref:'92674895',qty:1},
+ {orc:40,temp:'LT',pres:'BP',delta:'5,7 bar',evap:'7,5 bar a – 8,2 m³/h',desc:'CRN10-7 KX-FGJ-A-V 3x400D 50 HZ',ref:'92674927',qty:1},
+ {orc:40,temp:'LT',pres:'HP',delta:'5,7 bar',evap:'13,3 bar a – 8,2 m³/h',desc:'CRN10-14 KX-FGJ-A-V 3x400D 50 HZ',ref:'93208295',qty:1},
+ {orc:100,temp:'LT',pres:'BP',delta:'5,17 bar',evap:'7,1 bar a – 17,9 m³/h',desc:'CRN20-4 KX-FGJ-A-V 3x400/690 50 HZ',ref:'93508708',qty:1},
+ {orc:100,temp:'LT',pres:'HP',delta:'5,17 bar',evap:'12,9 bar a – 16,2 m³/h',desc:'CRN15-8 KX-FGJ-A-V 3x400/690 50 HZ',ref:'93508724',qty:1},
+ {orc:180,temp:'LT',pres:'BP',delta:'6,17 bar',evap:'8,2 bar a – 34,5 m³/h',desc:'CRN45-3 EKX-F-A-V 3x400/690 50 HZ',ref:'93400163',qty:1},
+ {orc:180,temp:'LT',pres:'HP',delta:'6,17 bar',evap:'13 bar a – 29,5 m³/h',desc:'CRN45-4 EKX-F-A-V 3x400/690 50 HZ',ref:'93400165',qty:1},
+ {orc:180,temp:'MT',pres:'BP',delta:'9,66 bar',evap:'10,8 bar a – 29,5 m³/h',desc:'CRN20-6 KX-FGJ-A-V 3x400/690 50 HZ',ref:'',qty:2},
+ {orc:180,temp:'MT',pres:'HP',delta:'9,66 bar',evap:'18 bar a – 31 m³/h',desc:'CRN20-10 KX-FGJ-A-V 3x400/690 50 HZ',ref:'93465803',qty:2}].map(x=>({...x,k:x.orc+'-'+x.temp+'-'+x.pres}));
+const PUMP_ORCS=[10,20,40,100,180];
+const MODEL_ORC={eno180ltv3:[180,'LT'],eno180mtv3:[180,'MT'],eno100ltv3:[100,'LT'],eno40ltv3:[40,'LT']};
+const PREP_CHECKS=[['rec','Réception : référence et plaque signalétique conformes à la gamme'],['etat','Contrôle visuel : pas de choc, bouchons de protection en place'],['sn','Relevé du n° de série de la pompe'],
+  ['brides','Montage des brides / contre-brides et joints'],['test','Test de pression et rupture réalisé (fiche)'],['tag','Étiquetage de la pompe : référence, n° de série, gamme ORC']];
+let pumpPreps=[], pumpCfg={refs:{}}, prepOrc=180, prepOpen=null;
+const pumpOf=k=>{ const c=PUMP_CAT.find(x=>x.k===k); if(!c) return null; const r=(pumpCfg.refs||{})[k]; return r?{...c,ref:r,chk:c.chk}:c; };
+document.addEventListener('firebaseReady',()=>setTimeout(()=>{ if(typeof isInspector==='function'&&isInspector()) return; try{
+  window._fsOnSnapshot(window._fsCollection(window._db,'pumpPreps'),s=>{ pumpPreps=s.docs.map(d=>({id:d.id,...d.data()})); if(document.getElementById('scPrep').classList.contains('active')) renderPrep(); if(document.getElementById('pumpPick')) renderPumpPick(); },()=>{});
+  window._fsGetDoc(window._fsDoc(window._db,'planConfig','pumps')).then(d=>{ if(d.exists()) pumpCfg={refs:{},...d.data()}; }).catch(()=>{}); }catch(e){} },1400));
+async function prepWrite(p){ p.updatedAt=new Date().toISOString(); const i=pumpPreps.findIndex(x=>x.id===p.id); if(i>=0) pumpPreps[i]=p; else pumpPreps.push(p); try{ await window._fsSetDoc(window._fsDoc(window._db,'pumpPreps',p.id),p); }catch(e){ alert('Enregistrement impossible : '+(e.message||e)); } }
+function showPrep(){ showScreen('scPrep'); renderPrep(); }
+const prepStatus={prep:['En préparation','#2b8fd6'],ready:['Prête','#2aa99e'],assigned:['Affectée','#9b7bff']};
+const prepChip=st=>{ const s=prepStatus[st]||prepStatus.prep; return `<span class="qa-st" style="background:${s[1]}22;color:${s[1]};border-color:${s[1]}66">${s[0]}</span>`; };
+const prepDone=p=>PREP_CHECKS.filter(([k])=>((p.checks||{})[k]||{}).done).length;
+function renderPrep(){
+  const el=document.getElementById('prepBody'); if(!el) return; const adm=typeof isTimeAdmin==='function'&&isTimeAdmin();
+  const cards=['LT','MT'].flatMap(tp=>['BP','HP'].map(pr=>pumpOf(prepOrc+'-'+tp+'-'+pr)||{k:prepOrc+'-'+tp+'-'+pr,orc:prepOrc,temp:tp,pres:pr,none:true}));
+  const stock=k=>pumpPreps.filter(p=>p.key===k&&p.status==='ready').length, inprep=k=>pumpPreps.filter(p=>p.key===k&&p.status==='prep').length;
+  let h=`<div class="qa-top"><div><div class="project-title" style="font-size:26px">Préparation</div><div style="font-size:12px;color:var(--text3)">Sous-ensembles préparés en amont, puis affectés à une machine à l’ouverture de l’OF</div></div></div>
+    <div class="db-tabs" style="position:static"><button class="on">🔄 Pompes de cycle</button></div>
+    <div class="db-card"><h3>1. Choisir la gamme ORC</h3><div class="pp-orcs">${PUMP_ORCS.map(o=>`<button class="${o===prepOrc?'on':''}" onclick="prepOrc=${o};renderPrep()"><b>ENO ${o}</b><small>${PUMP_CAT.filter(c=>c.orc===o).length?PUMP_CAT.filter(c=>c.orc===o).length+' versions':'non définie'}</small></button>`).join('')}</div>
+      <h3 style="margin-top:14px">2. Choisir la pompe <small>température × pression</small></h3>
+      <div class="pp-grid">${cards.map(c=>c.none?`<div class="pp-card none"><div class="pp-h"><span class="pp-tag">${c.temp}</span><span class="pp-tag">${c.pres}</span></div><p>Pas de pompe définie pour ENO ${c.orc} ${c.temp} ${c.pres}</p></div>`:
+        `<div class="pp-card"><div class="pp-h"><span class="pp-tag t">${c.temp}</span><span class="pp-tag p">${c.pres}</span>${c.qty>1?`<span class="pp-q">× ${c.qty} par ORC</span>`:'<span class="pp-q">× 1 par ORC</span>'}</div>
+          <b class="pp-desc">${_esc(c.desc)}</b><div class="pp-ref">Réf. ${c.ref?`<b>${_esc(c.ref)}</b>`:`<span style="color:#ff8a82">à compléter</span>${adm?` <button class="btn btn-outline btn-sm" onclick="pumpSetRef('${c.k}')">Saisir</button>`:''}`}${c.chk?' <span class="pp-chk" title="Valeurs surlignées sur le document source">à confirmer</span>':''}</div>
+          <div class="pp-meta"><span>Évaporation / débit max<b>${_esc(c.evap)}</b></span><span>Delta de bascule<b>${_esc(c.delta)}</b></span></div>
+          <div class="pp-foot"><small>${stock(c.k)} prête(s) · ${inprep(c.k)} en cours</small><button class="btn btn-primary btn-sm" onclick="prepNew('${c.k}')">＋ Préparer</button></div></div>`).join('')}</div></div>`;
+  const G=[['prep','En préparation'],['ready','Prêtes – disponibles pour une machine'],['assigned','Affectées à une machine']];
+  h+=G.map(([st,t])=>{ const L=pumpPreps.filter(p=>(p.status||'prep')===st).sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)));
+    if(!L.length&&st==='assigned') return '';
+    return `<div class="qa-gh">${t} <span>${L.length}</span></div>${L.length?`<div class="qa-list">${L.map(p=>{ const c=pumpOf(p.key)||{}, n=prepDone(p);
+      return `<div class="qa-card" role="button" tabindex="0" onclick="prepOpenId('${p.id}')"><div class="qa-c1"><b>ENO ${c.orc} ${c.temp} · ${c.pres}</b>${prepChip(p.status)}</div><div class="qa-c2">${_esc(c.desc||'')} · réf. ${_esc(p.ref||c.ref||'—')}</div>
+        <div class="qa-c3"><span>N° série ${p.serial?'<b>'+_esc(p.serial)+'</b>':'—'}</span><span>☑ ${n}/${PREP_CHECKS.length}</span>${(p.sheet||{}).validated?'<span style="color:#7fe3d8">✓ test pression</span>':''}${p.pj?`<span>→ <b>${_esc(p.pj)}</b></span>`:''}</div></div>`; }).join('')}</div>`:'<p class="caisse-note">Aucune pompe.</p>'}`; }).join('');
+  el.innerHTML=h;
+}
+async function pumpSetRef(k){ const v=(prompt('Référence de la pompe '+k.replace(/-/g,' ')+' :')||'').trim(); if(!v) return; pumpCfg.refs={...(pumpCfg.refs||{}),[k]:v}; try{ await window._fsSetDoc(window._fsDoc(window._db,'planConfig','pumps'),pumpCfg); }catch(e){} renderPrep(); }
+async function prepNew(k){ const c=pumpOf(k); const p={id:'pp'+Date.now().toString(36),key:k,orc:c.orc,temp:c.temp,pres:c.pres,desc:c.desc,ref:c.ref,serial:'',status:'prep',checks:{},sheet:null,by:(window._currentUser&&window._currentUser.email)||'',createdAt:new Date().toISOString()};
+  await prepWrite(p); renderPrep(); prepOpenId(p.id); }
+function prepOpenId(id){ prepOpen=id; const ov=document.getElementById('ppOv')||document.createElement('div'); ov.className='req-overlay'; ov.id='ppOv'; ov.innerHTML='<div class="req-box pp-box" onclick="event.stopPropagation()" id="ppBox"></div>'; ov.onclick=()=>{ ov.remove(); prepOpen=null; }; document.body.appendChild(ov); renderPrepBox(); }
+function renderPrepBox(){ const box=document.getElementById('ppBox'), p=pumpPreps.find(x=>x.id===prepOpen); if(!box||!p) return; const c=pumpOf(p.key)||{}, lock=p.status==='assigned', n=prepDone(p), S=p.sheet||{};
+  const cand=(typeof liveSessions!=='undefined'&&liveSessions.length?liveSessions:sessions).filter(s=>{ const m=MODEL_ORC[s.modelId]; return m&&m[0]===p.orc&&m[1]===p.temp&&calcProgress(s).pct<100; });
+  box.innerHTML=`<h3>🔄 Préparation pompe de cycle ${prepChip(p.status)}</h3><div class="req-sub">ENO ${c.orc} ${c.temp} · ${c.pres} · <b>${_esc(c.desc||'')}</b> · réf. ${_esc(p.ref||c.ref||'à compléter')} · ${c.qty} par ORC</div>
+    <label>N° de série de la pompe</label><input id="ppSn" value="${_esc(p.serial||'')}" ${lock?'disabled':''} placeholder="Relevé sur la plaque signalétique" onchange="prepSet('serial',this.value)">
+    <label>Étapes de préparation</label>${PREP_CHECKS.map(([k,l])=>{ const v=(p.checks||{})[k]||{}; return `<label class="pp-ck ${v.done?'on':''}"><input type="checkbox" ${v.done?'checked':''} ${lock?'disabled':''} onchange="prepCheck('${k}',this.checked)"> <span>${l}</span>${v.done?`<small>${_esc(String(v.by||'').split('@')[0])} · ${new Date(v.at).toLocaleDateString('fr-FR')}</small>`:''}</label>`; }).join('')}
+    <div class="pr-card"><div><b>📄 Fiche de test de pression et rupture</b><small>${S.pTest?`Test ${prFmt(prNum(S.pTest))} bar · `:''}${prNum(S.pDep)!=null&&prNum(S.pFin)!=null?`baisse ${prFmt(prNum(S.pFin)-prNum(S.pDep))} bar · `:''}${S.validated?'<span style="color:#7fe3d8">✓ test validé</span>':'non validé'}</small></div>
+      <button class="btn btn-primary btn-sm" ${lock?'disabled':''} onclick="prepSheet()">Remplir la fiche</button><button class="btn btn-outline btn-sm" onclick="printPressDoc(prepMeta(),(pumpPreps.find(x=>x.id===prepOpen)||{}).sheet||{})">🖨 Imprimer</button></div>
+    ${p.status==='assigned'?`<div class="qa-lock">Affectée à <b>${_esc(p.pj||'')}</b> le ${new Date(p.assignedAt).toLocaleDateString('fr-FR')}</div>`:''}
+    ${p.status==='ready'?`<label>Affecter à une machine en cours</label><div style="display:flex;gap:6px"><select id="ppSess" class="qa-sel" style="flex:1">${cand.map(s=>`<option value="${s.id}">${_esc(s.projet||s.serie||'')} · ${_esc((MODELS[s.modelId]||{}).name||'')}</option>`).join('')||'<option value="">Aucune machine compatible en cours</option>'}</select><button class="btn btn-outline btn-sm" ${cand.length?'':'disabled'} onclick="prepAssign(document.getElementById('ppSess').value)">Affecter</button></div>`:''}
+    <div class="req-actions">${(typeof isTimeAdmin==='function'&&isTimeAdmin())?`<button class="btn btn-outline" onclick="prepDelete()">🗑</button>${p.status!=='prep'?`<button class="btn btn-outline" onclick="prepRelease()">↶ ${p.status==='assigned'?'Libérer':'Remettre en préparation'}</button>`:''}`:''}
+      <button class="btn btn-outline" onclick="document.getElementById('ppOv').remove();prepOpen=null">Fermer</button>${p.status==='prep'?`<button class="btn btn-primary" ${n===PREP_CHECKS.length&&p.serial&&S.validated?'':'disabled'} title="Toutes les étapes, le n° de série et un test de pression validé" onclick="prepReady()">✓ Déclarer prête</button>`:''}</div>`; }
+const prepCur=()=>pumpPreps.find(x=>x.id===prepOpen);
+function prepMeta(){ const p=prepCur()||{}, c=pumpOf(p.key)||{}; return {comp:`Pompe de cycle ${c.desc||''} – réf. ${p.ref||c.ref||''} (ENO ${c.orc} ${c.temp} ${c.pres})`,pj:p.serial||'',pjLabel:'N° série pompe',hint:'pompe prête à monter'}; }
+async function prepSet(k,v){ const p=prepCur(); if(!p) return; p[k]=String(v).trim(); if(k==='serial'&&p.serial) p.checks={...(p.checks||{}),sn:{done:true,by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}}; await prepWrite(p); renderPrepBox(); renderPrep(); }
+async function prepCheck(k,on){ const p=prepCur(); if(!p) return; p.checks={...(p.checks||{})}; if(on) p.checks[k]={done:true,by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}; else delete p.checks[k]; await prepWrite(p); renderPrepBox(); renderPrep(); }
+function prepSheet(){ const p=prepCur(); if(!p) return; const meta=prepMeta(); openPressForm(meta,p.sheet,async(F,print)=>{ p.sheet=F; if(F.validated) p.checks={...(p.checks||{}),test:{done:true,by:F.by,at:F.at}}; await prepWrite(p); renderPrepBox(); renderPrep(); if(print) printPressDoc(meta,F); }); }
+async function prepReady(){ const p=prepCur(); p.status='ready'; p.readyAt=new Date().toISOString(); await prepWrite(p); renderPrepBox(); renderPrep(); toast('✓ Pompe prête : elle sera proposée à l’ouverture d’un OF ENO '+p.orc+' '+p.temp,'ok'); }
+async function prepRelease(){ const p=prepCur(); if(!confirm(p.status==='assigned'?'Libérer cette pompe de la machine '+(p.pj||'')+' ?':'Remettre cette pompe en préparation ?')) return;
+  if(p.status==='assigned'&&p.sessionId){ const s=findSess(p.sessionId); if(s){ s.pumps=(s.pumps||[]).filter(x=>x.prepId!==p.id); try{ await window._fsSetDoc(window._fsDoc(window._db,'sessions',String(s.id)),s); }catch(e){} } }
+  p.status=p.status==='assigned'?'ready':'prep'; p.sessionId=null; p.pj=null; p.assignedAt=null; await prepWrite(p); renderPrepBox(); renderPrep(); }
+async function prepDelete(){ const p=prepCur(); if(!p||!confirm('Supprimer cette préparation ?')) return; pumpPreps=pumpPreps.filter(x=>x.id!==p.id); try{ await window._fsDeleteDoc(window._fsDoc(window._db,'pumpPreps',p.id)); }catch(e){} document.getElementById('ppOv').remove(); prepOpen=null; renderPrep(); }
+const pumpLine=p=>{ const c=pumpOf(p.key)||{}; return {prepId:p.id,key:p.key,pres:p.pres,desc:c.desc||p.desc,ref:p.ref||c.ref||'',serial:p.serial||'',at:new Date().toISOString()}; };
+async function prepAssignTo(p,s){ p.status='assigned'; p.sessionId=s.id; p.pj=(s.projet&&s.projet!=='–'?s.projet:'')||s.serie||''; p.assignedAt=new Date().toISOString(); await prepWrite(p);
+  s.pumps=[...(s.pumps||[]).filter(x=>x.prepId!==p.id),pumpLine(p)]; }
+async function prepAssign(sid){ const p=prepCur(), s=findSess(sid); if(!p||!s) return; await prepAssignTo(p,s); try{ await window._fsSetDoc(window._fsDoc(window._db,'sessions',String(s.id)),s); }catch(e){} renderPrepBox(); renderPrep(); toast('Pompe affectée à '+(p.pj||''),'ok'); }
+// ---- À l'ouverture d'un OF : choisir la ou les pompes préparées ----
+function renderPumpPick(){ const el=document.getElementById('pumpPick'); if(!el) return; const m=MODEL_ORC[(currentModel&&currentModel.id)||'eno180ltv3'];
+  if(!m){ el.innerHTML=''; return; }
+  const types=PUMP_CAT.filter(c=>c.orc===m[0]&&c.temp===m[1]), qty=Math.max(1,...types.map(c=>c.qty)), ready=pumpPreps.filter(p=>p.status==='ready'&&p.orc===m[0]&&p.temp===m[1]);
+  const cur=window._pumpSel||[];
+  el.innerHTML=`<div class="pp-pick"><div class="pp-pick-h">🔄 Pompe${qty>1?'s':''} de cycle préparée${qty>1?'s':''} <small>ENO ${m[0]} ${m[1]} · ${qty} par ORC</small> <button type="button" class="btn btn-outline btn-sm" onclick="showPrep()">Préparation</button></div>
+    ${ready.length?[...Array(qty)].map((_,i)=>`<select id="pumpSel${i}" onchange="pumpPickSet(${i},this.value)"><option value="">${i?'Pompe '+(i+1):'Choisir une pompe préparée'}…</option>${ready.map(p=>`<option value="${p.id}" ${cur[i]===p.id?'selected':''} ${cur.includes(p.id)&&cur[i]!==p.id?'disabled':''}>${p.pres} · ${_esc((pumpOf(p.key)||{}).desc||'')} · réf. ${_esc(p.ref||(pumpOf(p.key)||{}).ref||'—')} · S/N ${_esc(p.serial||'—')}</option>`).join('')}</select>`).join('')
+      :`<p class="pp-none">Aucune pompe prête pour cette gamme. Préparez-la dans Menu → Préparation, ou affectez-la plus tard depuis la préparation.</p>`}</div>`; }
+function pumpPickSet(i,v){ window._pumpSel=[...(window._pumpSel||[])]; window._pumpSel[i]=v||''; const m=MODEL_ORC[(currentModel&&currentModel.id)||'eno180ltv3'], qty=Math.max(1,...PUMP_CAT.filter(c=>m&&c.orc===m[0]&&c.temp===m[1]).map(c=>c.qty));
+  if(window._pumpSel.filter(Boolean).length>=qty&&typeof setComp==='function'&&compState.pompes!=='ok') setComp('pompes','ok'); renderPumpPick(); }
+async function pumpPickApply(s){ const sel=(window._pumpSel||[]).filter(Boolean); window._pumpSel=[]; const m=MODEL_ORC[s.modelId]; for(const id of sel){ const p=pumpPreps.find(x=>x.id===id&&x.status==='ready'&&m&&x.orc===m[0]&&x.temp===m[1]); if(p) await prepAssignTo(p,s); } }
 
 async function loadSessions(){
   try {
@@ -3954,6 +4072,7 @@ function startSession(){
     }))
   };
   sessions.unshift(session);
+  if(typeof pumpPickApply==='function'&&(window._pumpSel||[]).some(Boolean)) pumpPickApply(session).then(()=>saveState());
   if(missingAtStart.length&&session.steps&&session.steps[0]){ const rq=session.steps[0].requests=session.steps[0].requests||[]; const who=(window._currentUser&&window._currentUser.email)||'';
     missingAtStart.forEach((n,i)=>rq.push({id:'r'+Date.now().toString(36)+i,kind:'stock',cause:'rupture',ref:n,qty:'1',itemId:'',desc:'Manquant à l’ouverture de l’OF',by:'',date:new Date().toISOString(),status:'open',user:who})); }
   compState={}; setTimeout(updateStockLabel,0);
@@ -3987,7 +4106,8 @@ function loadSession(id){
       session.steps[si].id = step.id;
       (step.items||[]).forEach((item, ii) => {
         if(!session.steps[si].items[ii]){
-          session.steps[si].items[ii] = {id:item.id,actions:item.actions.map(()=>false),opDone:false,opName:'',opDate:'',opComment:'',veDone:false,veName:'',veDate:'',veComment:'',ncReason:'',firstPassResult:null,ncCount:0,photos:[],actionTimers:{},ohmValues:{}};
+          const _hist=(session.steps[si].items||[]).length>0&&(session.steps[si].items||[]).every(x=>x&&x.opDone);
+          session.steps[si].items[ii] = _hist?{id:item.id,actions:item.actions.map(()=>true),opDone:true,opName:'Historique',opDate:'(avant l’ajout de la sous-étape)',opComment:'',veDone:true,veName:'Historique',veDate:'',veComment:'',ncReason:'',firstPassResult:null,ncCount:0,photos:[],actionTimers:{},ohmValues:{}}:{id:item.id,actions:item.actions.map(()=>false),opDone:false,opName:'',opDate:'',opComment:'',veDone:false,veName:'',veDate:'',veComment:'',ncReason:'',firstPassResult:null,ncCount:0,photos:[],actionTimers:{},ohmValues:{}};
         }
       });
       // Réaligne les sous-étapes par identifiant (onglet ajouté / scindé sans perdre l'avancement)
@@ -4184,6 +4304,7 @@ function renderStep(){
     <div class="step-meta">
       <span class="chip">${session.date}</span>
       <span class="chip">${session.projet}</span>
+      ${(session.pumps||[]).map(x=>`<span class="chip pp-chipm" title="Pompe de cycle préparée">🔄 ${_esc(x.pres||'')} ${_esc(String(x.desc||'').split(' ')[0])} · réf. ${_esc(x.ref||'—')} · S/N ${_esc(x.serial||'—')}</span>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
       <div>
@@ -5739,6 +5860,7 @@ function updateStockLabel(){
   if(msg){ if(!answered){ msg.textContent=`Indiquez l’état de chaque composant (${START_COMPS.filter(([k])=>compState[k]).length}/${START_COMPS.length})`; msg.style.color='var(--text3)'; }
     else if(missing.length){ msg.textContent=`⚠ Démarrage possible avec manquant(s) : ${missing.join(', ')} — un « manque pièce » sera enregistré`; msg.style.color='#ffc46b'; }
     else { msg.textContent='✅ Tous les composants disponibles — montage autorisé'; msg.style.color='var(--green)'; } }
+  if(typeof renderPumpPick==='function'&&!document.querySelector('#pumpPick select:focus')) renderPumpPick();
   const btn=document.getElementById('btnStartSession'); if(btn){ btn.disabled=!answered; btn.title=answered?'':'Indiquez pour chaque composant s’il est disponible ou manquant'; }
 }
 </script>
@@ -5783,6 +5905,7 @@ function updateStockLabel(){
     <label>Salve à préparer<div class="cn-step"><button onclick="setCaisseN((+document.getElementById('caisseN').value||1)-1)">−</button><input id="caisseN" type="number" min="1" max="50" value="10" onchange="setCaisseN(this.value)"><button onclick="setCaisseN((+document.getElementById('caisseN').value||1)+1)">＋</button></div><small>machines</small></label></div>
   <div id="caisseBody"></div>
 </div>
+<div class="screen" id="scPrep" style="max-width:1180px"><div id="prepBody"></div></div>
 <div class="screen" id="scQualite" style="max-width:1280px">
   <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn btn-outline btn-sm" id="qaLangBtn" onclick="qaLang=qaLang==='en'?'fr':'en';renderQualite()">🇬🇧 EN</button></div>
   <div id="qaBody"></div>
@@ -7871,7 +7994,7 @@ async function replDelete(id){ if(!confirm('Supprimer ce remplacement ?')) retur
 const replFor=sid=>replList.filter(r=>String(r.sessionId)===String(sid));
 
 // ===================== INVENTAIRE DES DONNÉES (préparation de la migration) =====================
-const INV_COLLS=['sessions','photos','stepModels','stepModelChunks','machineModelFiles','machineModelFileChunks','timeCorrections','dashboard','notifications','andon','stock','machineFlow','planning','planConfig','caisses','manquants','replacements','qaDossiers','qaPhotos','qaAccess','qaConfig','qaPlanPages'];
+const INV_COLLS=['pumpPreps','sessions','photos','stepModels','stepModelChunks','machineModelFiles','machineModelFileChunks','timeCorrections','dashboard','notifications','andon','stock','machineFlow','planning','planConfig','caisses','manquants','replacements','qaDossiers','qaPhotos','qaAccess','qaConfig','qaPlanPages'];
 function invScan(v,acc){ if(typeof v==='string'){ if(v.startsWith('data:image')){ acc.img++; acc.imgB+=v.length; } else if(v.length>20000){ acc.big++; acc.bigB+=v.length; } return; } if(Array.isArray(v)) v.forEach(x=>invScan(x,acc)); else if(v&&typeof v==='object') Object.values(v).forEach(x=>invScan(x,acc)); }
 const invDepth=(v,d=0)=>{ if(d>20) return d; if(v&&typeof v==='object'){ let m=d; for(const x of Object.values(v)){ const k=invDepth(x,d+1); if(k>m) m=k; } return m; } return d; };
 const invIdOk=id=>{ const s=String(id); return s.length>0&&s.length<=700&&!s.includes('/')&&s!=='.'&&s!=='..'&&!/^__.*__$/.test(s); };
