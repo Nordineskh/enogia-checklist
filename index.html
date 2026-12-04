@@ -906,6 +906,11 @@ body.qa-inspector .menu-item:not(.qa-mi):not([onclick*="_signOut"]),body.qa-insp
 .hm-tag.side{transform:translate(-50%,-50%)}.hm-tag.ok{background:#1a9c6b}.hm-tag.nok{background:#d93025}
 .hm-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}.hm-lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #ffffff0d;font-size:13px}.hm-lrow .qa-seg button{padding:6px 10px;font-size:12px}
 @media (max-width:900px){ .hm-cols{grid-template-columns:1fr} }
+.pr-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#2b8fd61a;border:1px solid #2b8fd655;border-radius:12px;padding:10px 14px;margin:8px 0}.pr-card>div{flex:1;min-width:220px}.pr-card b{font-size:14px}.pr-card small{display:block;font-size:12px;color:var(--text2);margin-top:2px}.pr-src{font-size:10px;background:#ffffff14;border-radius:6px;padding:1px 6px}
+.pr-box{max-width:760px;max-height:92vh;overflow:auto}.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px}.pr-grid label{display:flex !important;flex-direction:column;gap:3px;margin:6px 0 0 !important}
+.pr-calc{margin:10px 0;font-size:13px;color:var(--text2)}.pr-calc .ok{color:#2ee07a;font-weight:700}.pr-calc .nok{color:#ff8a82;font-weight:700}.pr-calc .btn{padding:3px 8px !important;min-height:0 !important}
+.yr-banner{background:#0086c21f;border:1px solid #0086c266;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#9fdcff}
+.yr-tot td{border-top:2px solid var(--border);font-weight:700}.yr-avg td{color:#9fdcff;font-weight:600}
 /* Tableau de bord */
 .db-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 14px;position:sticky;top:0;z-index:15;background:var(--bg)}
 .db-tabs button{flex-shrink:0;background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
@@ -1658,6 +1663,18 @@ const STEPS_180LTV3=[
       {txt:'Flexibles 8&9 turbine → tube retour lub',torque:'20 Nm',qty:4},
       {txt:'Trait de marqueur sur 28 points de serrage',torque:null,qty:28}]},
   ]},
+  {id:'pressure',name:'Mise en pression et test',icon:'🧪',pressureSheet:true,items:[
+    {id:'pr1',label:'1. Mise sous pression',actions:[
+      {txt:'Raccorder la bouteille d’azote et le manomètre de test',torque:null,qty:1},
+      {txt:'Monter progressivement jusqu’à la pression de test',torque:null,qty:1},
+      {txt:'Relever pression et température de départ dans la fiche',torque:null,qty:1}]},
+    {id:'pr2',label:'2. Machine en pression',note:'Chrono : lancer au début du maintien, arrêter à la fin. La durée est suivie par machine.',actions:[
+      {txt:'Maintien en pression – contrôle de l’absence de fuite',torque:null,qty:1},
+      {txt:'Relever pression et température de fin dans la fiche',torque:null,qty:1},
+      {txt:'Valider le test (fiche de test de pression et rupture)',torque:null,qty:1}]},
+    {id:'pr3',label:'3. Traits de serrage',actions:[
+      {txt:'Tracer les traits de serrage de la machine après validation du test pression',torque:null,qty:1}]}
+  ]},
   {id:'coolingPrep',name:'Cycle Cooling',icon:'❄️',items:[
     {id:'cool1',label:'1. Pose des aérothermes A et B',actions:[
       {txt:'Assemblage barre transversale',torque:null,qty:'4× M6x30'},
@@ -1858,6 +1875,18 @@ const STEPS_180MTV3=[
       {txt:'Flexibles 8&9 turbine → retour lub',torque:'20 Nm',qty:4},
       {txt:'Trait de marqueur — 28 points',torque:null,qty:28}]},
   ]},
+  {id:'pressure_mtv3',name:'Mise en pression et test',icon:'🧪',pressureSheet:true,items:[
+    {id:'pr1_mtv3',label:'1. Mise sous pression',actions:[
+      {txt:'Raccorder la bouteille d’azote et le manomètre de test',torque:null,qty:1},
+      {txt:'Monter progressivement jusqu’à la pression de test',torque:null,qty:1},
+      {txt:'Relever pression et température de départ dans la fiche',torque:null,qty:1}]},
+    {id:'pr2_mtv3',label:'2. Machine en pression',note:'Chrono : lancer au début du maintien, arrêter à la fin. La durée est suivie par machine.',actions:[
+      {txt:'Maintien en pression – contrôle de l’absence de fuite',torque:null,qty:1},
+      {txt:'Relever pression et température de fin dans la fiche',torque:null,qty:1},
+      {txt:'Valider le test (fiche de test de pression et rupture)',torque:null,qty:1}]},
+    {id:'pr3_mtv3',label:'3. Traits de serrage',actions:[
+      {txt:'Tracer les traits de serrage de la machine après validation du test pression',torque:null,qty:1}]}
+  ]},
   {id:'coolingPrep_mtv3',name:'Cycle Cooling',icon:'❄️',items:[
     {id:'mcool1',label:'1. Pose des aérothermes A et B',actions:[
       {txt:'Assemblage barre transversale',torque:null,qty:'4× M6x30'},
@@ -2033,6 +2062,18 @@ const STEPS_100LTV3=[
       {txt:'Flexibles 9&10 génératrice → retour lub',torque:'20 Nm',qty:2},
       {txt:'Supports flexibles 9&10',torque:null,qty:2},
       {txt:'Trait de marqueur — 24 points',torque:null,qty:24}]},
+  ]},
+  {id:'pressure_100',name:'Mise en pression et test',icon:'🧪',pressureSheet:true,items:[
+    {id:'pr1_100',label:'1. Mise sous pression',actions:[
+      {txt:'Raccorder la bouteille d’azote et le manomètre de test',torque:null,qty:1},
+      {txt:'Monter progressivement jusqu’à la pression de test',torque:null,qty:1},
+      {txt:'Relever pression et température de départ dans la fiche',torque:null,qty:1}]},
+    {id:'pr2_100',label:'2. Machine en pression',note:'Chrono : lancer au début du maintien, arrêter à la fin. La durée est suivie par machine.',actions:[
+      {txt:'Maintien en pression – contrôle de l’absence de fuite',torque:null,qty:1},
+      {txt:'Relever pression et température de fin dans la fiche',torque:null,qty:1},
+      {txt:'Valider le test (fiche de test de pression et rupture)',torque:null,qty:1}]},
+    {id:'pr3_100',label:'3. Traits de serrage',actions:[
+      {txt:'Tracer les traits de serrage de la machine après validation du test pression',torque:null,qty:1}]}
   ]},
   {id:'coolingPrep_100',name:'Cycle Cooling — Préparation',icon:'❄️',items:[
     {id:'cp100_1',label:'Préparation composants',actions:[
@@ -2216,6 +2257,18 @@ const STEPS_40LTV3=[
       {txt:'Flexible 12 turbine A → réservoir',torque:'20 Nm',qty:2},
       {txt:'Supports flexible 12',torque:null,qty:2},
       {txt:'Trait de marqueur — 28 points',torque:null,qty:28}]},
+  ]},
+  {id:'pressure_40',name:'Mise en pression et test',icon:'🧪',pressureSheet:true,items:[
+    {id:'pr1_40',label:'1. Mise sous pression',actions:[
+      {txt:'Raccorder la bouteille d’azote et le manomètre de test',torque:null,qty:1},
+      {txt:'Monter progressivement jusqu’à la pression de test',torque:null,qty:1},
+      {txt:'Relever pression et température de départ dans la fiche',torque:null,qty:1}]},
+    {id:'pr2_40',label:'2. Machine en pression',note:'Chrono : lancer au début du maintien, arrêter à la fin. La durée est suivie par machine.',actions:[
+      {txt:'Maintien en pression – contrôle de l’absence de fuite',torque:null,qty:1},
+      {txt:'Relever pression et température de fin dans la fiche',torque:null,qty:1},
+      {txt:'Valider le test (fiche de test de pression et rupture)',torque:null,qty:1}]},
+    {id:'pr3_40',label:'3. Traits de serrage',actions:[
+      {txt:'Tracer les traits de serrage de la machine après validation du test pression',torque:null,qty:1}]}
   ]},
   {id:'coolingPrep_40',name:'Cycle Cooling — Préparation',icon:'❄️',items:[
     {id:'cp40_1',label:'Préparation composants',actions:[
@@ -2436,6 +2489,132 @@ async function coolMigrateModels(){
     const q=await window._fsGetDocs(window._fsCollection(db,'stepModels'));
     for(const s of need){ await coolRenumberPrefix('stepModels','stepModelChunks',q.docs,String(s.id)); s.migr.coolMerge.models=true; await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); } }catch(e){ console.warn('migration modèles 3D (sessions)',e); }
 }
+// ===================== MISE EN PRESSION ET TEST (fiche de test de pression et rupture) =====================
+const PRESS_IDS={eno180ltv3:['cycleLub','pressure'],eno180mtv3:['cycleLub_mtv3','pressure_mtv3'],eno100ltv3:['cycleLub_100','pressure_100'],eno40ltv3:['cycleLub_40','pressure_40']};
+const isPressStep=st=>/^pressure/.test((st||{}).id||'');
+const prNum=v=>{ if(v==null||v==='') return null; const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?null:n; };
+const prFmt=(v,d=2)=>v==null?'':v.toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:d});
+function prDateTime(d,h){ if(!d) return null; const m=String(h||'').match(/(\d{1,2})\s*[h:Hh]\s*(\d{0,2})/); const t=new Date(d+'T'+(m?String(m[1]).padStart(2,'0')+':'+String(m[2]||'0').padStart(2,'0'):'00:00')+':00'); return isNaN(t)?null:t; }
+function prFmtDur(h){ if(h==null) return '—'; const j=Math.floor(h/24), r=Math.round(h-j*24); return j?`${j} j ${r} h`:fmtH(h); }
+// Durée en pression d'une machine : d'après la fiche (date/heure de début → fin), sinon chrono de la sous-étape « Machine en pression »
+function pressInfo(s){ const steps=(MODELS[s.modelId]||MODELS.eno180ltv3).getSteps(), si=steps.findIndex(isPressStep); if(si<0) return null;
+  const st=(s.steps||[])[si]||{}, F=st.pressureSheet||{}, a=prDateTime(F.dDebut,F.hDebut), b=prDateTime(F.dFin,F.hFin);
+  let h=null, src=''; if(a&&b&&b>a){ h=(b-a)/36e5; src='fiche'; } else { const it=(st.items||[])[1]; const sec=it?rawItemSeconds(it):0; if(sec>0){ h=sec/3600; src='chrono'; } }
+  const pDep=prNum(F.pDep), pFin=prNum(F.pFin);
+  return {si,F,h,src,drop:pDep!=null&&pFin!=null?pFin-pDep:null,done:(st.items||[]).length>0&&(st.items||[]).every(it=>it.opDone),started:(st.items||[]).some(it=>it.opDone||rawItemSeconds(it)>0)}; }
+const PR_FIELDS=[['date','Date','date'],['ops','Opérateurs','text'],['pService','P. service (bars)','num'],['pCible','Pression cible mini (bars)','num'],['pTest','Pression de test (bars)','num'],['gaz','Gaz utilisé','text'],
+  ['dDebut','Date de début','date'],['dFin','Date de fin','date'],['hDebut','Heure de début','time'],['hFin','Heure de fin','time'],['pDep','Pression de départ (bars)','num'],['pFin','Pression de fin (bars)','num'],['tDep','Température de départ (°C)','num'],['tFin','Température de fin (°C)','num']];
+function renderPressCard(si){
+  const st=session.steps[si]||{}, F=st.pressureSheet||{}, P=pressInfo(session)||{}, ok=prNum(F.pTest)!=null&&prNum(F.pCible)!=null?prNum(F.pTest)>=prNum(F.pCible):null;
+  return `<div class="pr-card"><div><b>📄 Fiche de test de pression et rupture</b><small>${F.pTest?`Test ${prFmt(prNum(F.pTest))} bar${ok===false?' <span style="color:#ff8a82">sous la cible</span>':''} · `:''}${P.drop!=null?`baisse ${P.drop>0?'+':''}${prFmt(P.drop)} bar · `:''}en pression : ${prFmtDur(P.h)}${P.src?` <span class="pr-src">${P.src}</span>`:''}${F.fuite==='oui'?' · <span style="color:#ff8a82">fuite détectée</span>':''}${F.validated?' · <span style="color:#7fe3d8">✓ test validé</span>':''}</small></div>
+    <button class="btn btn-primary btn-sm" onclick="openPressSheet(${si})">Remplir la fiche</button><button class="btn btn-outline btn-sm" onclick="printPressSheet(${si})">🖨 Imprimer</button></div>`; }
+function openPressSheet(si){
+  const st=session.steps[si], F={gaz:'Azote',date:todayKey(),...(st.pressureSheet||{})}, M=(MODELS[session.modelId]||{}).name||'', pj=session.projet||session.serie||'';
+  const inp=([k,l,t])=>`<label>${l}<input id="pr_${k}" ${t==='num'?'type="number" step="0.01" inputmode="decimal"':t==='date'?'type="date"':t==='time'?'type="time"':'type="text"'} value="${_esc(F[k]??'')}" oninput="prLive()"></label>`;
+  const ov=document.createElement('div'); ov.className='req-overlay'; ov.id='prOv';
+  ov.innerHTML=`<div class="req-box pr-box" onclick="event.stopPropagation()"><h3>Test de pression et rupture</h3><div class="req-sub">Composant : <b>${_esc(M)}</b> · Projet / N° série : <b>${_esc(pj)}</b></div>
+    <div class="pr-grid">${PR_FIELDS.map(inp).join('')}</div>
+    <div class="pr-calc" id="prCalc"></div>
+    <div class="pr-grid"><label>Fuites détectées<select id="pr_fuite" onchange="prLive()"><option value="non" ${F.fuite!=='oui'?'selected':''}>Non</option><option value="oui" ${F.fuite==='oui'?'selected':''}>Oui</option></select></label><label>Localisation de la fuite<input id="pr_fuiteLoc" type="text" value="${_esc(F.fuiteLoc||'')}"></label></div>
+    <label>Anomalie(s) détectée(s)</label><textarea id="pr_anoDet" class="qa-com">${_esc(F.anoDet||'')}</textarea>
+    <label>Anomalie(s) corrigée(s)</label><textarea id="pr_anoCor" class="qa-com">${_esc(F.anoCor||'')}</textarea>
+    <label class="rp-chk"><input type="checkbox" id="pr_validated" ${F.validated?'checked':''}> Test de pression validé (autorise le traçage des traits de serrage)</label>
+    <div class="req-actions"><button class="btn btn-outline" onclick="document.getElementById('prOv').remove()">Fermer</button><button class="btn btn-outline" onclick="savePressSheet(${si},true)">🖨 Enregistrer et imprimer</button><button class="btn btn-primary" onclick="savePressSheet(${si})">Enregistrer</button></div></div>`;
+  ov.addEventListener('click',()=>ov.remove()); document.body.appendChild(ov); prLive();
+}
+function prRead(){ const F={}; PR_FIELDS.forEach(([k])=>{ F[k]=(document.getElementById('pr_'+k)||{}).value||''; }); ['fuite','fuiteLoc','anoDet','anoCor'].forEach(k=>F[k]=(document.getElementById('pr_'+k)||{}).value||''); F.validated=!!(document.getElementById('pr_validated')||{}).checked; return F; }
+function prLive(){ const F=prRead(), c=document.getElementById('prCalc'); if(!c) return; const ps=prNum(F.pService), pc=prNum(F.pCible), pt=prNum(F.pTest), d=prNum(F.pDep), f=prNum(F.pFin), a=prDateTime(F.dDebut,F.hDebut), b=prDateTime(F.dFin,F.hFin);
+  const sug=ps!=null?Math.round(ps*1.1*100)/100:null, parts=[];
+  if(sug!=null) parts.push(`Cible conseillée (P. service × 1,1) : <b>${prFmt(sug)} bar</b>${pc==null?` <button class="btn btn-outline btn-sm" onclick="document.getElementById('pr_pCible').value='${sug}';prLive()">Reprendre</button>`:''}`);
+  if(pt!=null&&pc!=null) parts.push(pt>=pc?`<span class="ok">✓ Pression de test ≥ cible</span>`:`<span class="nok">✗ Pression de test sous la cible</span>`);
+  if(d!=null&&f!=null) parts.push(`Baisse de pression : <b>${f-d>0?'+':''}${prFmt(f-d)} bar</b>`);
+  if(a&&b&&b>a) parts.push(`Durée en pression : <b>${prFmtDur((b-a)/36e5)}</b>`);
+  c.innerHTML=parts.join(' · '); }
+function savePressSheet(si,print){ const F=prRead(); session.steps[si].pressureSheet={...F,by:(window._currentUser&&window._currentUser.email)||'',at:new Date().toISOString()}; saveState(); document.getElementById('prOv').remove(); renderStep(); toast('📄 Fiche de test enregistrée','ok'); if(print) printPressSheet(si); }
+function printPressSheet(si){
+  const s=session, F=((s.steps[si]||{}).pressureSheet)||{}, M=(MODELS[s.modelId]||{}).name||'', pj=s.projet||s.serie||'';
+  const v=k=>_esc(F[k]||''), dt=x=>x?new Date(x+'T12:00').toLocaleDateString('fr-FR'):'', d=prNum(F.pDep), f=prNum(F.pFin);
+  const w=window.open('','_blank'); if(!w){ alert('Autorisez les fenêtres pop-up.'); return; }
+  w.document.write(`<html><head><meta charset="utf-8"><title>Test de pression et rupture ${_esc(pj)}</title><style>
+    @page{size:A4;margin:14mm}body{font-family:Arial,sans-serif;color:#111;font-size:12px}table{width:100%;border-collapse:collapse}td{border:1.5px solid #333;padding:6px 8px;height:22px}
+    .lbl{width:30%;font-weight:600}.gr td{background:#cfd4d6;height:12px;padding:0}.hd{font-size:20px;font-weight:800;text-align:center}.logo{font-size:30px;font-weight:300;letter-spacing:3px;color:#444}.adr{font-size:12px;color:#333;margin-top:10px}.u{font-weight:600;text-align:right;width:46px}
+    .box{border:1.5px solid #333;min-height:120px;padding:8px;margin-top:4px;white-space:pre-wrap}h3{font-size:13px;margin:18px 0 0;text-decoration:underline}.v{color:#0b3d91;font-size:13px}</style></head><body>
+    <table><tr><td rowspan="5" style="width:44%;text-align:center"><div class="logo">ENOGIA</div><div class="adr">Enogia, 19 avenue Paul Héroult<br>13015 Marseille</div></td><td colspan="2" class="hd">TEST DE PRESSION ET RUPTURE</td></tr>
+      <tr><td class="lbl">Composant</td><td class="v">${_esc(M)}</td></tr><tr><td class="lbl">Projet / N. série</td><td class="v">${_esc(pj)}</td></tr><tr><td class="lbl">Date</td><td class="v">${dt(F.date)}</td></tr><tr><td class="lbl">Opérateurs</td><td class="v">${v('ops')}</td></tr></table>
+    <table style="margin-top:-1.5px"><tr class="gr"><td colspan="5"></td></tr>
+      <tr><td class="lbl">P. service</td><td class="v">${v('pService')}</td><td class="u">Bars</td><td class="lbl">Pression cible (mini)</td><td class="v">${v('pCible')} Bars</td></tr>
+      <tr><td class="lbl">Gaz utilisé</td><td class="v" colspan="2">${v('gaz')}</td><td class="lbl">Pression de test</td><td class="v">${v('pTest')} Bars</td></tr>
+      <tr><td class="lbl">Date de début</td><td class="v" colspan="2">${dt(F.dDebut)}</td><td class="lbl">Date de fin</td><td class="v">${dt(F.dFin)}</td></tr>
+      <tr class="gr"><td colspan="5"></td></tr><tr class="gr"><td colspan="5"></td></tr>
+      <tr><td class="lbl">Fuites détectées</td><td class="v" colspan="4">${F.fuite==='oui'?'Oui':F.fuite==='non'?'Non':''}</td></tr>
+      <tr><td class="lbl">Localisation de la fuite</td><td class="v" colspan="4">${v('fuiteLoc')}</td></tr>
+      <tr><td class="lbl">Heure de début</td><td class="v">${v('hDebut')}</td><td class="lbl" colspan="2">Pression de départ</td><td class="v">${v('pDep')} Bars</td></tr>
+      <tr><td class="lbl">Heure de fin</td><td class="v">${v('hFin')}</td><td class="lbl" colspan="2">Pression de fin</td><td class="v">${v('pFin')} Bars</td></tr>
+      <tr><td class="lbl">Température de départ</td><td class="v">${v('tDep')} °C</td><td colspan="3" style="border:none"></td></tr>
+      <tr><td class="lbl">Température de fin</td><td class="v">${v('tFin')} °C</td><td colspan="3" style="border:none"></td></tr>
+      <tr><td class="lbl">Baisse de pression</td><td class="v">${d!=null&&f!=null?prFmt(f-d)+' bars':''}</td><td colspan="3" style="border:none"></td></tr></table>
+    <h3>Anomalie(s) détectée(s) :</h3><div class="box v">${v('anoDet')}</div>
+    <h3>Anomalie(s) corrigée(s) :</h3><div class="box v">${v('anoCor')}</div>
+    <p style="margin-top:14px">Test validé : ${F.validated?'<b>Oui</b>':'☐ Oui &nbsp; ☐ Non'} &nbsp;&nbsp; Visa : ______________________</p>
+    <script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close(); }
+// Tableau de bord (onglet Temps) : durée de mise en pression par machine
+function renderPressSection(list){
+  const R=list.map(s=>({s,P:pressInfo(s)})).filter(x=>x.P&&(x.P.h!=null||x.P.started));
+  if(!R.length) return `<div class="dash-section-title">🧪 Mise en pression</div><div class="db-card"><p class="db-ok" style="color:var(--text3)">Aucune machine passée en mise en pression sur la période.</p></div>`;
+  const G={}; R.forEach(x=>{ if(x.P.h==null) return; const g=(MODELS[x.s.modelId]||{}).name||x.s.modelId; (G[g]=G[g]||[]).push(x.P.h); });
+  const mx=Math.max(1,...R.map(x=>x.P.h||0));
+  return `<div class="dash-section-title">🧪 Mise en pression – durée par machine</div>
+    <div class="db-tiles">${Object.entries(G).map(([g,L])=>`<div class="db-tile" style="border-top-color:#2b8fd6"><span>${_esc(g)}</span><b>${prFmtDur(L.reduce((a,b)=>a+b,0)/L.length)}</b><small>moyenne · min ${prFmtDur(Math.min(...L))} · max ${prFmtDur(Math.max(...L))} · ${L.length} machine(s)</small></div>`).join('')}</div>
+    <div class="db-card"><div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>PJ</th><th>Gamme</th><th>Début</th><th>Fin</th><th class="num">Durée en pression</th><th style="min-width:140px"></th><th class="num">P. test</th><th class="num">Baisse</th><th>Fuite</th><th>Source</th></tr></thead><tbody>
+    ${R.sort((a,b)=>(b.P.h||0)-(a.P.h||0)).map(({s,P})=>`<tr><td><b>${_esc((s.projet&&s.projet!=='–'?s.projet:'')||s.serie||'')}</b></td><td style="white-space:nowrap">${_esc((MODELS[s.modelId]||{}).name||'')}</td><td>${P.F.dDebut?new Date(P.F.dDebut+'T12:00').toLocaleDateString('fr-FR')+(P.F.hDebut?' '+_esc(P.F.hDebut):''):'—'}</td><td>${P.F.dFin?new Date(P.F.dFin+'T12:00').toLocaleDateString('fr-FR')+(P.F.hFin?' '+_esc(P.F.hFin):''):'—'}</td>
+      <td class="num"><b>${prFmtDur(P.h)}</b></td><td><span class="cost-bar" style="width:${Math.max(3,(P.h||0)/mx*100)}%"><i style="flex:1;background:#2b8fd6"></i></span></td><td class="num">${P.F.pTest?_esc(P.F.pTest)+' bar':'—'}</td><td class="num" style="color:${P.drop!=null&&P.drop<0?'#ffd27a':'inherit'}">${P.drop==null?'—':prFmt(P.drop)+' bar'}</td><td>${P.F.fuite==='oui'?'<span style="color:#ff8a82">Oui</span>':P.F.fuite==='non'?'Non':'—'}</td><td><small>${P.src||(P.done?'sans relevé':'en cours')}</small></td></tr>`).join('')}</tbody></table></div>
+    <p class="caisse-note">Durée en pression = date et heure de fin − date et heure de début de la fiche de test ; à défaut, temps du chrono de la sous-étape « Machine en pression ».</p></div>`;
+}
+// ---- Migration : insertion de l'étape « Mise en pression et test » après le Cycle Lub dans les machines existantes ----
+function pressInsert(s){ const P=PRESS_IDS[s&&s.modelId||'eno180ltv3']; if(!P||!Array.isArray(s.steps)||s.steps.some(x=>x&&x.id===P[1])) return false;
+  const ai=s.steps.findIndex(x=>x&&x.id===P[0]); if(ai<0) return false;
+  const def=(MODELS[s.modelId]||MODELS.eno180ltv3).getSteps().find(x=>x.id===P[1]); if(!def) return false;
+  const past=!!s.completed||s.steps.slice(ai+1).some(st=>(st&&st.items||[]).some(it=>it&&it.opDone));
+  const d=s.completed||new Date().toISOString();
+  s.steps.splice(ai+1,0,{id:P[1],snData:{},comment:'',stepOp:'',stepVe:'',items:def.items.map(it=>({id:it.id,actions:it.actions.map(()=>past),opDone:past,opName:past?'Historique':'',opDate:past?'(avant l’ajout de l’étape)':'',opAt:past?d:undefined,opComment:'',veDone:past,veName:past?'Historique':'',veDate:'',veComment:'',ncReason:'',firstPassResult:null,ncCount:0,photos:[],actionTimers:{},ohmValues:{}}))});
+  if(typeof s.currentStep==='number'&&s.currentStep>ai) s.currentStep++;
+  s.migr={...(s.migr||{}),pressIns:{at:ai+1,plan:false,corr:false,models:false}}; return true; }
+const pressRemap=(at,si)=>{ si=+si; return si>=at?si+1:si; };
+async function pressMigratePersist(){ const db=window._db; if(!db) return;
+  for(const s of sessions){ const mg=s.migr&&s.migr.pressIns, cm=s.migr&&s.migr.coolMerge; if(!mg||(mg.plan&&mg.corr)) continue; let ch=false;
+    if(!mg.plan&&!(cm&&!cm.plan)){ try{ const q=await window._fsGetDocs(window._fsQuery(window._fsCollection(db,'planning'),window._fsWhere('sessionId','==',s.id)));
+        for(const d of q.docs){ const x=d.data(); if(typeof x.si==='number'&&x.si>=mg.at){ x.si=pressRemap(mg.at,x.si); await window._fsSetDoc(window._fsDoc(db,'planning',d.id),x); } } mg.plan=true; ch=true; }catch(e){ console.warn('migration planning (pression)',e); } }
+    if(!mg.corr&&!(cm&&!cm.corr)&&typeof isTimeAdmin==='function'&&isTimeAdmin()){ try{ const c=(typeof corrMap!=='undefined'&&corrMap[String(s.id)])||null;
+        if(c){ const n={}; Object.entries(c).forEach(([k,v])=>{ if(v&&typeof v==='object'&&!Array.isArray(v)){ const o={}; Object.entries(v).forEach(([kk,vv])=>{ const m2=kk.match(/^rw_(\d+)_(.*)$/), m1=kk.match(/^(\d+)_(.*)$/); o[m2?'rw_'+pressRemap(mg.at,m2[1])+'_'+m2[2]:m1?pressRemap(mg.at,m1[1])+'_'+m1[2]:kk]=vv; }); n[k]=o; } else n[k]=v; });
+          await window._fsSetDoc(window._fsDoc(db,'timeCorrections',String(s.id)),n); corrMap[String(s.id)]=n; }
+        mg.corr=true; ch=true; }catch(e){ console.warn('migration corrections (pression)',e); } }
+    if(ch){ try{ await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); }catch(e){} } } }
+async function pressShiftPrefix(coll,chunkColl,docs,prefix,from){ const byIdx={}, pre=prefix+'_'; docs.forEach(d=>{ if(!d.id.startsWith(pre)) return; const r=d.id.slice(pre.length); if(/^\d+$/.test(r)) byIdx[+r]=d.data(); });
+  const ks=Object.keys(byIdx).map(Number).filter(k=>k>=from).sort((a,b)=>b-a); for(const k of ks) await coolMoveModel(coll,chunkColl,prefix+'_'+k,prefix+'_'+(k+1),byIdx[k],k+1); return ks.length; }
+async function pressMigrateModels(){ const db=window._db; if(!db) return; let flag={};
+  try{ const f=await window._fsGetDoc(window._fsDoc(db,'planConfig','migrations')); flag=f.exists()?f.data():{}; }catch(e){ return; }
+  if(!flag.coolModels) return;   // le renumérotage Cooling doit être fait avant
+  if(!flag.pressModels){ try{ const q=await window._fsGetDocs(window._fsCollection(db,'machineModelFiles')), log=[];
+      for(const g of Object.keys(PRESS_IDS)){ const at=(MODELS[g]||{getSteps:()=>[]}).getSteps().findIndex(x=>x.id===PRESS_IDS[g][1]); if(at<0) continue; const n=await pressShiftPrefix('machineModelFiles','machineModelFileChunks',q.docs,g,at); if(n) log.push(g+' : '+n+' modèle(s) décalé(s)'); }
+      flag.pressModels={at:new Date().toISOString(),log}; await window._fsSetDoc(window._fsDoc(db,'planConfig','migrations'),flag); }catch(e){ console.warn('migration modèles 3D (pression)',e); return; } }
+  try{ const need=sessions.filter(s=>s.migr&&s.migr.pressIns&&!s.migr.pressIns.models&&!(s.migr.coolMerge&&!s.migr.coolMerge.models)); if(!need.length) return;
+    const q=await window._fsGetDocs(window._fsCollection(db,'stepModels'));
+    for(const s of need){ await pressShiftPrefix('stepModels','stepModelChunks',q.docs,String(s.id),s.migr.pressIns.at); s.migr.pressIns.models=true; await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); } }catch(e){ console.warn('migration modèles 3D séance (pression)',e); } }
+
+// ===================== TABLEAU DE BORD : SYNTHÈSE ANNUELLE (moyennes de l'année) =====================
+function renderYearSummary(byYM,y){
+  const ms=Object.keys(byYM||{}).sort((a,b)=>+a-+b); if(!ms.length) return '';
+  const rows=ms.map(m=>{ const L=byYM[m]||[], C=L.map(s=>{ try{ return costOfSession(s); }catch(e){ return null; } }).filter(Boolean), done=L.filter(s=>s.completed||calcProgress(s).pct>=100), P=L.map(pressInfo).filter(p=>p&&p.h!=null);
+    return {m,n:L.length,done:done.length,vaH:C.reduce((a,x)=>a+x.vaH,0),hh:C.reduce((a,x)=>a+x.hhVa,0),nrw:C.reduce((a,x)=>a+x.nrw,0),nva:C.reduce((a,x)=>a+x.nvaC,0),stH:C.reduce((a,x)=>a+x.stH,0),loss:C.reduce((a,x)=>a+x.stC,0),tot:C.reduce((a,x)=>a+x.tot,0),press:P.length?P.reduce((a,p)=>a+p.h,0)/P.length:null}; });
+  const T=rows.reduce((a,r)=>{ ['n','done','vaH','hh','nrw','nva','stH','loss','tot'].forEach(k=>a[k]+=r[k]); return a; },{n:0,done:0,vaH:0,hh:0,nrw:0,nva:0,stH:0,loss:0,tot:0}), k=rows.length;
+  const pr=rows.filter(r=>r.press!=null), prAvg=pr.length?pr.reduce((a,r)=>a+r.press,0)/pr.length:null;
+  const line=(lab,r,avg)=>`<tr class="${avg?'yr-avg':'yr-tot'}"><td><b>${lab}</b></td><td class="num">${avg?(r.n/k).toFixed(1).replace('.',','):r.n}</td><td class="num">${avg?(r.done/k).toFixed(1).replace('.',','):r.done}</td><td class="num">${r.n?fmtH(r.vaH/r.n):'—'}</td><td class="num">${r.n?fmtH(r.hh/r.n):'—'}</td><td class="num">${avg?(r.nrw/k).toFixed(1).replace('.',','):r.nrw}</td><td class="num">${eur(avg?r.nva/k:r.nva)}</td><td class="num">${fmtH(avg?r.stH/k:r.stH)}</td><td class="num">${eur(avg?r.loss/k:r.loss)}</td><td class="num">${eur(avg?r.tot/k:r.tot)}</td><td class="num">${prFmtDur(prAvg)}</td></tr>`;
+  return `<div class="dash-section-title">📅 Synthèse de l’année ${y}</div><div class="db-card"><div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>Mois</th><th class="num">Machines</th><th class="num">Terminées</th><th class="num">Heures prod. / machine</th><th class="num">Heures-homme / machine</th><th class="num">Reprises</th><th class="num">Coût NVA</th><th class="num">Arrêts</th><th class="num">Manque à gagner</th><th class="num">Coût total réel</th><th class="num">Durée en pression moy.</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${MOIS[+r.m]}</td><td class="num">${r.n}</td><td class="num">${r.done}</td><td class="num">${r.n?fmtH(r.vaH/r.n):'—'}</td><td class="num">${r.n?fmtH(r.hh/r.n):'—'}</td><td class="num">${r.nrw}</td><td class="num">${eur(r.nva)}</td><td class="num">${fmtH(r.stH)}</td><td class="num">${eur(r.loss)}</td><td class="num">${eur(r.tot)}</td><td class="num">${prFmtDur(r.press)}</td></tr>`).join('')}
+    ${line('Total '+y,T,false)}${line('Moyenne mensuelle',T,true)}</tbody></table></div>
+    <p class="caisse-note">Une machine est rattachée au mois où elle a démarré. Moyenne mensuelle = total de l’année ÷ ${k} mois avec activité ; heures par machine = moyenne sur toutes les machines de la période.</p></div>`;
+}
+
 async function loadSessions(){
   try {
     const db = window._db;
@@ -2443,9 +2622,9 @@ async function loadSessions(){
     const q = window._fsQuery(window._fsCollection(db,'sessions'), window._fsOrderBy('started','desc'));
     const snap = await window._fsGetDocs(q);
     sessions = snap.docs.map(d=>d.data());
-    const _ch=sessions.filter(coolMerge);
+    const _ch=sessions.filter(s=>{ const a=coolMerge(s), b=pressInsert(s); return a||b; });
     for(const s of _ch){ try{ await window._fsSetDoc(window._fsDoc(db,'sessions',String(s.id)),s); }catch(e){ console.warn('migration cooling',e); } }
-    setTimeout(()=>coolMigratePersist().catch(()=>{}).then(()=>coolMigrateModels()).catch(()=>{}),4000);
+    setTimeout(()=>coolMigratePersist().catch(()=>{}).then(()=>coolMigrateModels()).catch(()=>{}).then(()=>pressMigratePersist()).catch(()=>{}).then(()=>pressMigrateModels()).catch(()=>{}),4000);
   } catch(e){ console.warn('Firebase load error:', e); sessions=[]; }
 }
 
@@ -4022,6 +4201,7 @@ function renderStep(){
     ${renderStepRequests(currentStep)}
     ${typeof renderAndonBar==='function'?renderAndonBar(currentStep):''}
     ${typeof renderReworkBar==='function'?renderReworkBar(currentStep):''}
+    ${step.pressureSheet&&typeof renderPressCard==='function'?renderPressCard(currentStep):''}
     ${typeof renderVeAll==='function'?renderVeAll(currentStep):''}
     ${typeof renderManqBar==='function'?renderManqBar():''}
     ${step.memoImg&&window[step.memoImg]?`<details class="step-memo"><summary>📐 Mémo technicien — ${step.memoTitle||'Plan'}<span class="sm-hint">Toucher pour afficher</span></summary><img src="${window[step.memoImg]}" alt="${step.memoTitle||'Plan'}" onclick="viewPhoto(this.src)"></details>`:''}`;
@@ -4684,10 +4864,10 @@ async function renderDashboard(){
   const years = Object.keys(byYear).sort((a,b)=>b-a);
   if(!dashSelectedYear || !byYear[dashSelectedYear]) dashSelectedYear = years[0];
   const months = Object.keys(byYear[dashSelectedYear]).sort((a,b)=>Number(a)-Number(b));
-  if(dashSelectedMonth===null || !byYear[dashSelectedYear][dashSelectedMonth]) dashSelectedMonth = months[months.length-1];
+  if(dashSelectedMonth===null || (dashSelectedMonth!=='all' && !byYear[dashSelectedYear][dashSelectedMonth])) dashSelectedMonth = months[months.length-1];
 
   const isAdmin = window._currentUser && window._currentUser.email === window._ADMIN_EMAIL;
-  const monthSessions = byYear[dashSelectedYear][dashSelectedMonth] || [];
+  const monthSessions = dashSelectedMonth==='all' ? months.flatMap(m=>byYear[dashSelectedYear][m]||[]) : (byYear[dashSelectedYear][dashSelectedMonth] || []);
 
   // === YEAR TABS ===
   let html = '<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">';
@@ -4696,6 +4876,7 @@ async function renderDashboard(){
 
   // === MONTH TABS ===
   html += '<div style="display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap">';
+  html += `<button onclick="selectDashMonth('all')" class="btn btn-sm ${dashSelectedMonth==='all'?'btn-primary':'btn-outline'}" style="min-width:130px;font-weight:700">📅 Année ${dashSelectedYear} <span style="background:#ffffff22;border-radius:10px;padding:1px 6px;font-size:11px">${months.reduce((a,m)=>a+byYear[dashSelectedYear][m].length,0)}</span></button>`;
   months.forEach(m=>{
     const cnt = byYear[dashSelectedYear][m].length;
     html += `<button onclick="selectDashMonth('${m}')" class="btn btn-sm ${m===dashSelectedMonth?'btn-primary':'btn-outline'}" style="min-width:110px">${MOIS[Number(m)]} <span style="background:#ffffff22;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:4px">${cnt}</span></button>`;
@@ -4804,27 +4985,27 @@ async function renderDashboard(){
   const pane=(k,inner)=>`<div class="db-pane" data-tab="${k}" ${dashTab===k?'':'hidden'}>${inner}</div>`;
   // Synthèse
   let syn=`<div class="db-tiles">
-    ${sup('🔄 En cours',inProgM,`${doneM} terminée${doneM>1?'s':''} · ${totalM} ce mois`,'var(--accent2)')}
+    ${sup('🔄 En cours',inProgM,`${doneM} terminée${doneM>1?'s':''} · ${totalM} ${dashSelectedMonth==='all'?'sur l’année':'ce mois'}`,'var(--accent2)')}
     ${sup('📅 Respect planning',resp.pct==null?'—':resp.pct+' %',`${resp.ok}/${resp.plan} tâches · 7 jours`,pctCol(resp.pct,90,70))}
     ${sup('🎯 Qualité 1er passage',fpRate==null?'—':fpRate+' %',`${fpPass}/${fpTotal} sous-étapes`,pctCol(fpRate,80,60))}
     ${sup('⏱️ Livrées à temps',kpiRetard==null?'—':kpiRetard+' %',`${onTimeCount}/${sessionsWithDeadline.length} avec date de fin`,pctCol(kpiRetard,80,60))}
     ${sup('🚨 Andon ouverts',openAndon.length,openAndon.length?openAndon.filter(a=>a.color==='red').length+' rouge(s)':'tout tourne',openAndon.length?'#ff6b62':'var(--green)')}
     ${sup('📦 À commander',stockAlerts.length,rupt.length?rupt.length+' en rupture':'aucune rupture',stockAlerts.length?'#f0a500':'var(--green)')}
-    ${(()=>{ const L=typeof arretList==='function'?arretList(monthSessions):[], h=L.reduce((a,x)=>a+x.h,0), o=L.filter(x=>x.open).length; return sup('⛔ Arrêts prod',L.length?fmtH(h):'0',o?`${o} en cours · ${L.length} ce mois`:`${L.length} arrêt${L.length>1?'s':''} ce mois`,L.length?'#ff6b62':'var(--green)'); })()}
+    ${(()=>{ const L=typeof arretList==='function'?arretList(monthSessions):[], h=L.reduce((a,x)=>a+x.h,0), o=L.filter(x=>x.open).length; return sup('⛔ Arrêts prod',L.length?fmtH(h):'0',o?`${o} en cours · ${L.length} ${dashSelectedMonth==='all'?'sur l’année':'ce mois'}`:`${L.length} arrêt${L.length>1?'s':''} ce mois`,L.length?'#ff6b62':'var(--green)'); })()}
     ${(()=>{ const n=typeof nvaStats==='function'?nvaStats(monthSessions):{pct:null,n:0,nva:0}; return sup('🔧 NVA reprises',n.pct==null?'—':n.pct+' %',`${n.n} reprise${n.n>1?'s':''} · ${hm(n.nva)}`,n.pct==null?'var(--text3)':n.pct<=5?'var(--green)':n.pct<=10?'var(--yellow)':'#ff6b62'); })()}</div>`;
   syn+=`<div class="db-card"><h3>À traiter maintenant ${todo.length?`<span class="db-n">${todo.length}</span>`:''}</h3>${todo.length?`<div class="db-todo">${todo.slice(0,12).map(x=>`<div class="db-td ${x.lvl}"><span class="ic">${x.ic}</span><div>${x.txt}${x.meta?`<small>${x.meta}</small>`:''}</div><button class="btn btn-outline btn-sm" onclick="${x.act}">${x.btn}</button></div>`).join('')}${todo.length>12?`<p class="db-more">+ ${todo.length-12} autre(s)</p>`:''}</div>`:'<p class="db-ok">✓ Rien d’urgent : aucune alerte, aucune NC ouverte, aucun retard.</p>'}</div>`;
   syn+=`<div class="db-card"><h3>Machines en cours <small>touchez une ligne pour ouvrir la checklist</small></h3>${machinesLive.length?`<div class="db-mach">${machinesLive.map(m=>`<button class="db-m" onclick="openSessionById('${m.id}')"><span class="dot" style="background:${andonDot[m.andon]||'#7a8b92'}" title="${_esc(ANDON_TXT[m.andon]||'')}"></span><span class="sn"><b>${_esc(m.sn)}</b><small>${_esc(m.model)}</small></span><span class="st">${_esc(m.stepName||'')}<small>${zoneLbl[m.zone]||''}${m.op?' · '+_esc(m.op):''}</small></span><span class="pg"><i style="width:${m.pct}%"></i></span><span class="pc">${m.pct}%</span></button>`).join('')}</div>`:'<p class="db-ok">Aucune machine en cours.</p>'}</div>`;
   syn+=`<div style="text-align:center;margin-top:6px"><button class="export-btn" onclick="exportDashboard()">📥 Exporter le rapport mensuel (CSV)</button></div>`;
-  html+=pane('syn',syn);
+  html+=pane('syn',(dashSelectedMonth==='all'&&typeof renderYearSummary==='function'?`<div class="yr-banner">📅 Vue annuelle ${dashSelectedYear} : tous les indicateurs portent sur l’année entière (totaux et moyennes). Le tableau ci-dessous donne le détail mois par mois et la moyenne mensuelle.</div>`+renderYearSummary(byYear[dashSelectedYear],dashSelectedYear):'')+syn);
   // Machines
   const byModel={}; monthSessions.forEach(s=>{ const k=s.modelName||'ENO 180 LTV3'; (byModel[k]=byModel[k]||[]).push(s); });
   let mach=renderGantt(monthSessions,isAdmin);
   Object.entries(byModel).forEach(([modelName,ms])=>{ mach+=`<div class="dash-section-title">⚙️ ${modelName}</div><div class="kpi-grid">${ms.map(s=>renderKPICard(s,isAdmin)).join('')}</div>`; });
   html+=pane('mach',mach);
   // Qualité
-  html+=pane('qual',`<div class="db-tiles">${sup('🎯 1er passage',fpRate==null?'—':fpRate+' %',`${fpPass}/${fpTotal} sous-étapes VE`,pctCol(fpRate,80,60))}${sup('⚠️ Non-conformités',ncTotal,'ce mois','#ff6b62')}${sup('📐 Nomenclatures',kpiNomencl==null?'—':kpiNomencl+' %',`${ncErreurGameme} gamme · ${ncDefautAssemblage} assemblage · ${nomenReqTotal} non-respect`,pctCol(kpiNomencl,90,70))}${sup('⭐ Avancement OP moyen',avgQ+' %','des machines du mois',pctCol(avgQ,80,50))}</div>`+(typeof renderNvaSection==='function'?renderNvaSection(monthSessions):'')+(typeof renderQaKpi==='function'?renderQaKpi():'')+renderNCChart(monthSessions)+renderRequestsSection(monthSessions));
+  html+=pane('qual',`<div class="db-tiles">${sup('🎯 1er passage',fpRate==null?'—':fpRate+' %',`${fpPass}/${fpTotal} sous-étapes VE`,pctCol(fpRate,80,60))}${sup('⚠️ Non-conformités',ncTotal,dashSelectedMonth==='all'?'sur l’année':'ce mois','#ff6b62')}${sup('📐 Nomenclatures',kpiNomencl==null?'—':kpiNomencl+' %',`${ncErreurGameme} gamme · ${ncDefautAssemblage} assemblage · ${nomenReqTotal} non-respect`,pctCol(kpiNomencl,90,70))}${sup('⭐ Avancement OP moyen',avgQ+' %','des machines du mois',pctCol(avgQ,80,50))}</div>`+(typeof renderNvaSection==='function'?renderNvaSection(monthSessions):'')+(typeof renderQaKpi==='function'?renderQaKpi():'')+renderNCChart(monthSessions)+renderRequestsSection(monthSessions));
   // Temps
-  html+=pane('temps',(typeof renderArretSection==='function'?renderArretSection(monthSessions):'')+renderStepTimeChart(monthSessions)+renderOpComparison(monthSessions)+renderTimeSection(monthSessions));
+  html+=pane('temps',(typeof renderPressSection==='function'?renderPressSection(monthSessions):'')+(typeof renderArretSection==='function'?renderArretSection(monthSessions):'')+renderStepTimeChart(monthSessions)+renderOpComparison(monthSessions)+renderTimeSection(monthSessions));
   // Planning & flux
   html+=pane('flux',`<div class="db-tiles">${sup('📅 Planification',kpiPlanif==null?'—':kpiPlanif+' %','démarrées + livrées dans les temps',pctCol(kpiPlanif,80,60))}${sup('⏱️ Livrées à temps',kpiRetard==null?'—':kpiRetard+' %',`${onTimeCount}/${sessionsWithDeadline.length} machines`,pctCol(kpiRetard,80,60))}</div>`+(typeof renderI40Section==='function'?renderI40Section(monthSessions):''));
   // Stock
@@ -4978,7 +5159,7 @@ function renderRequestsSection(sessions){
     });
   });
   let html='<div class="dash-section-title">🧾 Requêtes terrain — qualité & stock</div>';
-  if(!all.length) return html+'<div class="empty-state" style="padding:16px 10px"><p style="font-size:12px;color:var(--text3)">Aucune requête déclarée ce mois-ci</p></div>';
+  if(!all.length) return html+'<div class="empty-state" style="padding:16px 10px"><p style="font-size:12px;color:var(--text3)">Aucune requête déclarée '+(dashSelectedMonth==='all'?'sur l’année':'ce mois-ci')+'</p></div>';
   const cnt=(f)=>all.filter(f).length;
   const tile=(lbl,n,col)=>`<div class="kpi-row" style="flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-top:3px solid ${col}"><span class="kpi-label">${lbl}</span><span class="kpi-value" style="font-size:22px">${n}</span></div>`;
   html+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:10px">
@@ -5292,7 +5473,7 @@ function exportDashboard(){
   const monthSessions = sessions.filter(s=>{
     if(!dashSelectedYear || !dashSelectedMonth) return false;
     const d = s.started ? new Date(s.started) : new Date();
-    return String(d.getFullYear())===dashSelectedYear && String(d.getMonth())===dashSelectedMonth;
+    return String(d.getFullYear())===dashSelectedYear && (dashSelectedMonth==='all' || String(d.getMonth())===dashSelectedMonth);
   });
   let csv = 'Série,Projet,Gamme,Technicien,Date début,Date fin,Durée (j),Qualité OP (%),Qualité VE (%),1er passage (%),Non-conformités,Statut\n';
   monthSessions.forEach(s=>{
@@ -5313,7 +5494,7 @@ function exportDashboard(){
   const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `enogia_kpi_${MOIS[Number(dashSelectedMonth)]}_${dashSelectedYear}.csv`;
+  a.download = `enogia_kpi_${dashSelectedMonth==='all'?'annee':MOIS[Number(dashSelectedMonth)]}_${dashSelectedYear}.csv`;
   a.click();
 }
 async function updateDash(sessionId, field, value){
@@ -6021,7 +6202,7 @@ const fmtMin=m=>m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`$
 function i40Start(){
   if(i40Started||!window._fsOnSnapshot||!window._db) return; i40Started=true;
   const F=fs();
-  F.snap(F.col(F.db,'sessions'),s=>{ liveSessions=s.docs.map(d=>d.data()); liveSessions.forEach(x=>{ try{ coolMerge(x); }catch(e){} }); i40Refresh(); if(typeof manqSeed==='function') manqSeed(); },e=>console.warn('sessions live',e));
+  F.snap(F.col(F.db,'sessions'),s=>{ liveSessions=s.docs.map(d=>d.data()); liveSessions.forEach(x=>{ try{ coolMerge(x); pressInsert(x); }catch(e){} }); i40Refresh(); if(typeof manqSeed==='function') manqSeed(); },e=>console.warn('sessions live',e));
   F.snap(F.col(F.db,'andon'),s=>{ andonList=s.docs.map(d=>({id:d.id,...d.data()})); i40Refresh(); if(typeof renderStep==='function'&&session&&document.getElementById('scChecklist').classList.contains('active')) refreshAndonBar(); },e=>console.warn('andon live',e));
   F.snap(F.col(F.db,'stock'),s=>{ stockList=s.docs.map(d=>({id:d.id,...d.data()})); i40Refresh(); openStockFromUrl(); if(document.getElementById('scStock').classList.contains('active')) renderStock(); refreshStockDatalist(); },e=>console.warn('stock live',e));
   F.snap(F.col(F.db,'machineFlow'),s=>{ flowMap={}; s.docs.forEach(d=>flowMap[d.id]=d.data()); i40Refresh(); },e=>console.warn('flow live',e));
@@ -6079,8 +6260,8 @@ function i40Machines(){
       const sd=steps[si]||{};
       if(isPost(sd)){ const ss=s.steps[si]||{items:[]}; const started=sd.id==='livr'||(ss.items||[]).some(it=>it.opDone||(it.actionTimers&&it.actionTimers.item&&it.actionTimers.item.started));
         step=si+1; zone=started?'z4':'z3'; level=started?12:11; stepName=started?sd.name:'Banc d’essai'; }
-      else { step=si+1; stepName=sd.name||''; zone=step<=5?'z1':'z2';   // règle atelier : étapes 1-5 montage mécanique, à partir de l'étape 6 montage électrique
-        level=zone==='z1'?Math.max(3,step):Math.min(10,6+Math.round((step-6)*4/Math.max(1,montN-6))); } }
+      else { step=si+1; stepName=sd.name||''; const _pi=steps.findIndex(isPressStep), _se=_pi>=0&&si>_pi?step-1:step; zone=si===_pi?'z1':(_se<=5?'z1':'z2');   // règle atelier : étapes 1-5 montage mécanique, à partir de l'étape 6 montage électrique
+        level=zone==='z1'?Math.max(3,Math.min(5,_se)):Math.min(10,6+Math.round((_se-6)*4/Math.max(1,montN-(_pi>=0?1:0)-6))); } }
     else if(newFlow){ return; }
     else { const f=flowOf(s); if(f==='shipped') return; zone=f==='cond'?'z4':'z3'; level=f==='cond'?12:11; stepName=f==='cond'?'Conditionnement':'Banc d’essai'; }
     const li=p<100?lateInfo(s,std):{late:false};
@@ -6817,11 +6998,11 @@ function renderNvaSection(monthSessions){
   let h='<div class="dash-section-title">🔧 Reprises — temps non à valeur ajoutée (NVA)</div>';
   h+=`<div class="db-tiles">
     <div class="db-tile" style="border-top-color:${st.pct==null?'var(--text3)':st.pct<=5?'var(--green)':st.pct<=10?'var(--yellow)':'#ff6b62'}"><span>📉 Part de NVA</span><b style="color:${st.pct==null?'var(--text3)':st.pct<=5?'var(--green)':st.pct<=10?'var(--yellow)':'#ff6b62'}">${st.pct==null?'—':st.pct+' %'}</b><small>reprises / temps total chronométré</small></div>
-    <div class="db-tile" style="border-top-color:#ff9f1a"><span>⏱ Temps de reprise</span><b>${hm(st.nva)}</b><small>${st.n} reprise${st.n>1?'s':''} ce mois</small></div>
+    <div class="db-tile" style="border-top-color:#ff9f1a"><span>⏱ Temps de reprise</span><b>${hm(st.nva)}</b><small>${st.n} reprise${st.n>1?'s':''} ${dashSelectedMonth==='all'?'sur l’année':'ce mois'}</small></div>
     <div class="db-tile" style="border-top-color:var(--accent)"><span>✅ Temps de montage (VA)</span><b>${hm(st.va)}</b><small>chronos des sous-étapes</small></div></div>`;
   if(types.length) h+=`<div class="db-card"><h3>Temps de reprise par type</h3>${types.map(([k,v])=>{ const t=rwType(k); return `<div class="nva-row"><span>${t[1]} ${_esc(t[2])}</span><span class="nva-bar"><i style="width:${Math.round(v.s/max*100)}%"></i></span><b>${hm(v.s)}</b><small>${v.n}×</small></div>`; }).join('')}</div>`;
   if(steps.length) h+=`<div class="db-card"><h3>Étapes qui génèrent le plus de reprises</h3>${steps.map(([k,v])=>`<div class="nva-row"><span>${_esc(k)}</span><span class="nva-bar"><i style="width:${Math.round(v/steps[0][1]*100)}%;background:#ff9f1a"></i></span><b>${hm(v)}</b><small></small></div>`).join('')}</div>`;
-  if(!st.n) h+='<p class="db-ok" style="margin-bottom:14px">Aucune reprise déclarée ce mois-ci.</p>';
+  if(!st.n) h+='<p class="db-ok" style="margin-bottom:14px">Aucune reprise déclarée '+(dashSelectedMonth==='all'?'sur l’année':'ce mois-ci')+'.</p>';
   return h;
 }
 
@@ -7532,7 +7713,7 @@ function renderArretSection(monthSessions){
   const by=(f)=>{ const m={}; L.forEach(x=>{ const k=f(x)||'—'; m[k]=(m[k]||0)+x.h; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
   const bars=(arr,col)=>{ const mx=arr.length?Math.max(arr[0][1],.01):1; return arr.map(([k,v])=>`<div class="nva-row"><span>${_esc(k)}</span><span class="nva-bar"><i style="width:${Math.round(v/mx*100)}%;background:${col}"></i></span><b>${fmtH(v)}</b><small></small></div>`).join(''); };
   let h='<div class="dash-section-title">⛔ Arrêts de production</div>';
-  h+=`<div class="db-tiles"><div class="db-tile" style="border-top-color:#ff3b30"><span>⛔ Temps d’arrêt</span><b style="color:#ff8a82">${fmtH(tot)}</b><small>${L.length} arrêt${L.length>1?'s':''} ce mois · heures d’atelier</small></div>
+  h+=`<div class="db-tiles"><div class="db-tile" style="border-top-color:#ff3b30"><span>⛔ Temps d’arrêt</span><b style="color:#ff8a82">${fmtH(tot)}</b><small>${L.length} arrêt${L.length>1?'s':''} ${dashSelectedMonth==='all'?'sur l’année':'ce mois'} · heures d’atelier</small></div>
     <div class="db-tile" style="border-top-color:${open.length?'#ff3b30':'var(--green)'}"><span>🔴 En cours</span><b style="color:${open.length?'#ff8a82':'var(--green)'}">${open.length}</b><small>${open.length?open.map(x=>_esc(x.pj)).join(', '):'aucune machine arrêtée'}</small></div>
     <div class="db-tile" style="border-top-color:#9b7bff"><span>📉 Part du temps</span><b style="color:#d7c4ff">${VA+tot?Math.round(tot/(VA+tot)*1000)/10+' %':'—'}</b><small>arrêts / (montage + arrêts)</small></div></div>`;
   if(L.length){
@@ -7541,7 +7722,7 @@ function renderArretSection(monthSessions){
       ${L.map(x=>`<tr ${x.open?'class="st-rupture"':''}><td class="c-ref">${_esc(x.pj)}<small>${_esc(x.model)}</small></td><td>${_esc(x.step)}</td><td>${_esc(x.reason)}</td><td>${new Date(x.a.createdAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</td>
         <td>${x.open?'<b style="color:#ff8a82">● en cours</b>':new Date(x.a.resolvedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</td><td class="num" style="font-weight:700;color:#ff8a82">${fmtH(x.h)}</td></tr>`).join('')}</tbody></table></div>
       <p class="caisse-note">Durée comptée sur les heures d’atelier (${String(Math.floor(ATELIER_H.debut)).padStart(2,'0')}h${String(Math.round(ATELIER_H.debut%1*60)).padStart(2,'0')}–${String(Math.floor(ATELIER_H.fin)).padStart(2,'0')}h${String(Math.round(ATELIER_H.fin%1*60)).padStart(2,'0')}), hors week-ends et jours fériés.</p></div>`;
-  } else h+='<p class="db-ok" style="margin-bottom:14px">Aucun arrêt de production ce mois-ci.</p>';
+  } else h+='<p class="db-ok" style="margin-bottom:14px">Aucun arrêt de production '+(dashSelectedMonth==='all'?'sur l’année':'ce mois-ci')+'.</p>';
   return h;
 }
 
@@ -7737,7 +7918,7 @@ function workdaysBetween(a,b){ let n=0; const d=new Date(a); d.setHours(12,0,0,0
 function sessEnd(s){ let last=null, all=true; (s.steps||[]).forEach(st=>(st.items||[]).forEach(it=>{ if(!it.opDone) all=false; if(it.opAt&&(!last||it.opAt>last)) last=it.opAt; })); if(!all) return null; const dc=(typeof dashCache!=='undefined'&&dashCache[String(s.id)])||{}; return dc.realEnd||dc.finReelle||last||s.started; }
 // Une période = un mois civil. Valeur produite = prix × part des sous-étapes validées (OP) dans la période ; CA livré = prix des machines terminées dans la période.
 function camPeriod(y,m){
-  const d0=new Date(y,m,1,0,0,0), d1=new Date(y,m+1,0,23,59,59), now=new Date(), wd=workdaysBetween(d0,d1<now?d1:now)||workdaysBetween(d0,d1);
+  const _all=m==='all', d0=_all?new Date(y,0,1,0,0,0):new Date(y,m,1,0,0,0), d1=_all?new Date(y,11,31,23,59,59):new Date(y,m+1,0,23,59,59), now=new Date(), wd=workdaysBetween(d0,d1<now?d1:now)||workdaysBetween(d0,d1);
   const rows=[];
   sessions.forEach(s=>{ const st=s.started?new Date(s.started):null; if(!st||st>d1) return; const endIso=sessEnd(s), en=endIso?new Date(endIso):null; if(en&&en<d0) return;
     const a=st<d0?d0:st, b=en?(en>d1?d1:en):(d1<now?d1:now); if(b<a) return; const days=workdaysBetween(a,b);
@@ -7750,10 +7931,10 @@ function camPeriod(y,m){
 }
 function renderCam2Pane(){
   surfLoad(); const adm=typeof isTimeAdmin==='function'&&isTimeAdmin();
-  const y=+dashSelectedYear, m=+dashSelectedMonth; if(isNaN(y)||isNaN(m)) return '';
+  const y=+dashSelectedYear, _yr=dashSelectedMonth==='all', m=_yr?'all':+dashSelectedMonth; if(isNaN(y)||(!_yr&&isNaN(m))) return '';
   const P=camPeriod(y,m), eur0=v=>Math.round(v).toLocaleString('fr-FR')+' €', eur2=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:v<100?1:0})+' €';
   const noPrice=!Object.values(surfCfg.prices||{}).some(v=>v>0)&&!Object.values(surfCfg.pjPrices||{}).some(v=>v>0);
-  const per=(v,a)=>a?v/a:0, mo=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][m]+' '+y;
+  const per=(v,a)=>a?v/a:0, mo=_yr?'l’année '+y:['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][m]+' '+y;
   let h=`<details class="cam-cfg" ${noPrice?'open':''}><summary>⚙️ Surfaces, emprises et prix de vente${adm?'':' (lecture seule)'}</summary>
     <div class="cam-grid">
       <div><h4>Ateliers</h4>${surfCfg.ateliers.map((a,i)=>`<div class="cam-row"><b>${_esc(a.name)}</b><label>Utile <input type="number" value="${a.utile}" ${adm?'':'disabled'} onchange="surfSet('ateliers.${i}.utile',this.value)"> m²</label><label>Zones <input type="number" value="${a.zones}" ${adm?'':'disabled'} onchange="surfSet('ateliers.${i}.zones',this.value)"> × <input type="number" value="${a.zoneM2}" ${adm?'':'disabled'} onchange="surfSet('ateliers.${i}.zoneM2',this.value)"> m²</label>${a.note?`<small>${_esc(a.note)}</small>`:''}</div>`).join('')}
@@ -7767,7 +7948,7 @@ function renderCam2Pane(){
     <div class="db-tile" style="border-top-color:#2aa99e"><span>📐 CA / m² utile</span><b style="color:#7fe3d8">${eur2(per(P.vp,P.utile))}</b><small>valeur produite · ${eur2(per(P.ca,P.utile))} livré · ${P.utile} m²</small></div>
     <div class="db-tile" style="border-top-color:#2b8fd6"><span>📏 CA / m² effectif</span><b style="color:#9fdcff">${eur2(per(P.vp,P.occ))}</b><small>valeur produite · ${eur2(per(P.ca,P.occ))} livré</small></div>
     <div class="db-tile" style="border-top-color:${P.occRate==null?'var(--border)':P.occRate>=.7?'#2ee07a':P.occRate>=.4?'#f2c230':'#ff3b30'}"><span>🧩 Occupation des zones</span><b>${P.occRate==null?'—':Math.round(P.occRate*100)+' %'}</b><small>des ${P.zones} m² de zones de montage, sur ${P.wd} jours ouvrés</small></div>
-    <div class="db-tile" style="border-top-color:#9b7bff"><span>📅 Annualisé</span><b style="color:#c3b1ff">${eur0(per(P.vp,P.utile)*12)}</b><small>valeur produite / m² utile / an (× 12)</small></div></div>
+    <div class="db-tile" style="border-top-color:#9b7bff"><span>📅 ${_yr?'Moyenne mensuelle':'Annualisé'}</span><b style="color:#c3b1ff">${eur0(_yr?per(P.vp,P.utile)/Math.max(1,(new Date().getFullYear()===y?new Date().getMonth()+1:12)):per(P.vp,P.utile)*12)}</b><small>${_yr?'valeur produite / m² utile / mois sur l’année':'valeur produite / m² utile / an (× 12)'}</small></div></div>
     <p class="caisse-note">CA / m² utile = CA de la période ÷ surface utile des ateliers. CA / m² effectif = CA ÷ surface réellement occupée par les machines (emprise + dégagement, au prorata des jours ouvrés de présence). Occupation des zones = surface occupée ÷ ${P.zones} m² de zones de montage. Valeur produite = prix de vente × part des sous-étapes validées (OP) dans le mois. CA livré = prix des machines terminées dans le mois.</p>`;
   // par gamme
   const G={}; P.rows.forEach(r=>{ const g=G[r.g]=G[r.g]||{g:r.g,n:0,m2d:0,vp:0,ca:0,nd:0}; g.n++; g.m2d+=r.m2d; g.vp+=r.vp; g.ca+=r.ca; if(r.delivered) g.nd++; });
@@ -7779,7 +7960,7 @@ function renderCam2Pane(){
   h+=`<div class="db-card"><h3>Par PJ <small>machines présentes à l’atelier en ${mo}</small></h3><div style="overflow-x:auto"><table class="stk-table"><thead><tr><th>PJ</th><th>Gamme</th><th class="num">Prix de vente</th><th class="num">Emprise</th><th class="num">Jours ouvrés</th><th class="num">m² × jours</th><th class="num">Avancement du mois</th><th class="num">Valeur produite</th><th class="num">Livré</th><th class="num">Valeur / m²·jour</th></tr></thead><tbody>
     ${RL.map(r=>`<tr><td><b>${_esc(r.pj)}</b></td><td style="white-space:nowrap">${_esc(GAMME_NAME(r.g))}</td><td class="num">${adm?`<input class="cam-in w" type="number" step="100" value="${(surfCfg.pjPrices||{})[String(r.s.id)]||''}" placeholder="${(surfCfg.prices||{})[r.g]||'€'}" title="Prix propre à cette affaire (vide = prix de la gamme)" onchange="surfSet('pjPrices.${r.s.id}',this.value)">`:(r.price?eur0(r.price):'—')}</td><td class="num">${r.area.toFixed(1).replace('.',',')} m²</td><td class="num">${r.days}</td><td class="num">${Math.round(r.m2d)}</td><td class="num">${Math.round(r.share*100)} %</td><td class="num">${eur0(r.vp)}</td><td class="num">${r.delivered?`<span style="color:#7fe3d8">${eur0(r.ca)}</span><small style="display:block;color:var(--text3)">${new Date(r.endIso).toLocaleDateString('fr-FR')}</small>`:'—'}</td><td class="num"><b>${eur2(per(r.vp,r.m2d))}</b></td></tr>`).join('')||'<tr><td colspan="10" style="color:var(--text3)">Aucune machine présente sur la période</td></tr>'}</tbody></table></div></div>`;
   // tendance 12 mois
-  const T=[]; for(let k=11;k>=0;k--){ const dt=new Date(y,m-k,1); const q=camPeriod(dt.getFullYear(),dt.getMonth()); T.push({lab:['J','F','M','A','M','J','J','A','S','O','N','D'][dt.getMonth()],v:per(q.vp,q.utile),e:per(q.vp,q.occ),o:q.occRate}); }
+  const _mb=_yr?(new Date().getFullYear()===y?new Date().getMonth():11):m; const T=[]; for(let k=11;k>=0;k--){ const dt=new Date(y,_mb-k,1); const q=camPeriod(dt.getFullYear(),dt.getMonth()); T.push({lab:['J','F','M','A','M','J','J','A','S','O','N','D'][dt.getMonth()],v:per(q.vp,q.utile),e:per(q.vp,q.occ),o:q.occRate}); }
   const mx=Math.max(1,...T.map(x=>x.v));
   h+=`<div class="db-card"><h3>Tendance sur 12 mois <small>valeur produite par m² utile · occupation des zones</small></h3><div class="cam-trend">${T.map(x=>`<div><i style="height:${Math.round(x.v/mx*100)}%" title="${eur2(x.v)} / m² utile · ${x.o==null?'—':Math.round(x.o*100)+' %'} d’occupation"></i><b>${x.v?Math.round(x.v):''}</b><small>${x.lab}</small><em>${x.o==null?'':Math.round(x.o*100)+'%'}</em></div>`).join('')}</div></div>`;
   return h;
@@ -7818,8 +7999,8 @@ async function setStepCrew(g,name,v){ costCfg.stepCrew={...(costCfg.stepCrew||{}
 const eur=v=>v==null||isNaN(v)?'—':Math.round(v).toLocaleString('fr-FR')+' €';
 function renderCostPane(list){
   costLoad(); if(typeof surfLoad==='function') surfLoad();
-  try{ const y=+dashSelectedYear, mo=+dashSelectedMonth; let P=camPeriod(y,mo), r=P.m2d?P.vp/P.m2d:0, src='du mois';
-    if(!r){ let vp=0,m2=0; for(let k=1;k<=12;k++){ const d=new Date(y,mo-k,1), q=camPeriod(d.getFullYear(),d.getMonth()); vp+=q.vp; m2+=q.m2d; } r=m2?vp/m2:0; src='moyenne 12 mois'; }
+  try{ const y=+dashSelectedYear, mo=dashSelectedMonth==='all'?'all':+dashSelectedMonth; let P=camPeriod(y,mo), r=P.m2d?P.vp/P.m2d:0, src=mo==='all'?'de l’année':'du mois';
+    if(!r){ let vp=0,m2=0; for(let k=1;k<=12;k++){ const d=new Date(y,(mo==='all'?12:mo)-k,1), q=camPeriod(d.getFullYear(),d.getMonth()); vp+=q.vp; m2+=q.m2d; } r=m2?vp/m2:0; src='moyenne 12 mois'; }
     window._camRate=r; window._camRateSrc=src; }catch(e){ window._camRate=0; }
   const adm=typeof isTimeAdmin==='function'&&isTimeAdmin(), M=list.map(costOfSession);
   if(!M.length) return '<div class="db-card"><p class="db-ok" style="color:var(--text2)">Aucune machine sur la période.</p></div>';
